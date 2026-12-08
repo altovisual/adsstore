@@ -27,14 +27,18 @@ const port = Number(argPort ? argPort.split('=')[1] : config.port) || 5173;
 
 const server = createServer(handler);
 
-server.listen(port, '127.0.0.1', () => {
+// En local escuchamos sólo en loopback; en un hosting (Railway, Render, Fly…)
+// la plataforma inyecta PORT y el proceso tiene que aceptar conexiones externas.
+const host = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
+
+server.listen(port, host, () => {
   const payments =
     config.mode === 'mercadopago' ? `mercado pago · ${config.currency}` : 'demo · sin cobro real';
   const pairs = catalog.list().length;
   const rate = rates.get();
 
   console.log(`\n  AndresStore — sneakers & streetwear`);
-  console.log(`  http://127.0.0.1:${port}`);
+  console.log(`  http://${host === '0.0.0.0' ? 'localhost' : host}:${port}`);
   console.log(`  pagos: ${payments}`);
   console.log(`  catálogo: ${pairs} productos · ${config.catalogFile}`);
   console.log(
