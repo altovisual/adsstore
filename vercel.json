@@ -1,10 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "",
-  "functions": {
-    "api/index.js": {
-      "includeFiles": "{public,src,server}/**"
-    }
-  },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/index" },
+    { "src": "/media/(.*)", "dest": "/public/media/$1" },
+    { "src": "/brand/(.*)", "dest": "/public/brand/$1" },
+    { "src": "/favicon.svg", "dest": "/public/favicon.svg" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
 }
