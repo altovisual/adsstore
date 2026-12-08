@@ -105,6 +105,22 @@ export function renderHome(root, { slug = null, section = null, router, products
     );
     sm.append(emptyHeader.el, message);
 
+    // El muro es quien mueve el cursor personalizado (lo hace desde su rAF).
+    // Sin muro, este listener cumple esa función: si no, el navegador oculta el
+    // cursor nativo y no queda ninguno visible.
+    if (cursor) {
+      const place = (event) => {
+        const rect = sm.getBoundingClientRect();
+        cursor.el.style.transform = `translate3d(${(event.clientX - rect.left).toFixed(1)}px, ${(event.clientY - rect.top).toFixed(1)}px, 0)`;
+        cursor.el.style.opacity = '1';
+      };
+      const hide = () => {
+        cursor.el.style.opacity = '0';
+      };
+      sm.addEventListener('pointermove', place, { passive: true });
+      sm.addEventListener('pointerleave', hide);
+    }
+
     return {
       syncFromUrl() {},
       destroy() {
