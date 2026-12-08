@@ -201,6 +201,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     const current = imageIndex.get(record.productIndex) ?? 0;
     const next = (current + direction + gallery.length) % gallery.length;
     imageIndex.set(record.productIndex, next);
+    lastSwipe = Date.now();
     imgEl.src = gallery[next];
     if (!lightboxEl.hidden) lightboxImg.src = gallery[next];
     renderDetail();
@@ -226,8 +227,10 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     lightboxEl.hidden = true;
   }
 
-  /** Gestos: swipe horizontal cambia de ángulo; toque corto abre el visor. */
+  /** Gestos: swipe horizontal cambia de ángulo; el toque abre el visor. */
   let gesture = null;
+  /** Marca del último swipe, para ignorar el click sintético posterior. */
+  let lastSwipe = 0;
 
   function onGestureStart(event) {
     if (!state || state.phase !== 'open' || !lightboxEl.hidden) return;
@@ -246,13 +249,17 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     if (!gesture || event.pointerId !== gesture.id) return;
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
-    const { moved } = gesture;
     gesture = null;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       shiftImage(dx < 0 ? 1 : -1);
       return;
     }
-    if (!moved && Math.abs(dx) < 8 && Math.abs(dy) < 8) openLightbox();
+    // En touch abrimos también acá: algunos navegadores móviles no emiten el
+    // click si el gesto se interpretó como scroll. openLightbox es idempotente,
+    // así que si después llega el click no pasa nada.
+    if (event.pointerType !== 'mouse' && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      if (Date.now() - lastSwipe > 450) openLightbox();
+    }
   }
 
   hitEl.addEventListener('pointerdown', onGestureStart);
@@ -260,6 +267,15 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
   hitEl.addEventListener('pointerup', onGestureEnd);
   hitEl.addEventListener('pointercancel', () => {
     gesture = null;
+  });
+  // El toque se resuelve con 'click': en mobile llega siempre, aunque el
+  // navegador recicle el pointerup como scroll. El swipe deja su marca para que
+  // su click sintético no abra el visor.
+  hitEl.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (Date.now() - lastSwipe < 450) return;
+    openLightbox();
   });
   hitEl.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
