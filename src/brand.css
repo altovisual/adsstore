@@ -984,3 +984,19 @@ body {
   max-width: 94vw;
   max-height: 76vh;
 }
+
+/* Capa táctil sobre la foto de la ficha: recibe el tap (abrir visor) y el
+   arrastre horizontal (cambiar de ángulo). */
+.sm-zoom-hit {
+  position: absolute;
+  z-index: 8;
+  display: none;
+  cursor: zoom-in;
+  touch-action: pan-y;
+}
+
+@media (hover: none) {
+  .sm-zoom-hit {
+    cursor: pointer;
+  }
+}

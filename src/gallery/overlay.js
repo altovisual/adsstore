@@ -53,7 +53,18 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     if (event.target === lightboxEl || event.target === lightboxImg) closeLightbox();
   });
 
-  root.append(imgEl, detailEl, lensEl, lightboxEl);
+  // Capa táctil sobre la foto: recibe el tap y el arrastre en cualquier
+  // dispositivo. Con data-ui el muro la ignora y no cierra la ficha.
+  const hitEl = h('div', {
+    class: 'sm-zoom-hit',
+    'data-ui': '1',
+    role: 'button',
+    tabindex: '0',
+    'aria-label': 'Ampliar la foto del producto',
+  });
+  hitEl.style.display = 'none';
+
+  root.append(imgEl, detailEl, lensEl, hitEl, lightboxEl);
   const LENS_ZOOM = 2.2;
   let lensSrc = '';
   root.addEventListener('pointermove', (event) => lensMove(event));
@@ -163,10 +174,12 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     imgEl.style.transition = animate
       ? `left 0.8s ${EASE_FLIP}, top 0.8s ${EASE_FLIP}, width 0.8s ${EASE_FLIP}, height 0.8s ${EASE_FLIP}`
       : 'none';
-    imgEl.style.left = `${rect.x}px`;
-    imgEl.style.top = `${rect.y}px`;
-    imgEl.style.width = `${rect.w}px`;
-    imgEl.style.height = `${rect.h}px`;
+    for (const el of [imgEl, hitEl]) {
+      el.style.left = `${rect.x}px`;
+      el.style.top = `${rect.y}px`;
+      el.style.width = `${rect.w}px`;
+      el.style.height = `${rect.h}px`;
+    }
   }
 
   /* ---------------------- gestos sobre la foto de la ficha ------------------- */
@@ -242,11 +255,17 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     if (!moved && Math.abs(dx) < 8 && Math.abs(dy) < 8) openLightbox();
   }
 
-  root.addEventListener('pointerdown', onGestureStart);
-  root.addEventListener('pointermove', onGestureMove);
-  root.addEventListener('pointerup', onGestureEnd);
-  root.addEventListener('pointercancel', () => {
+  hitEl.addEventListener('pointerdown', onGestureStart);
+  hitEl.addEventListener('pointermove', onGestureMove);
+  hitEl.addEventListener('pointerup', onGestureEnd);
+  hitEl.addEventListener('pointercancel', () => {
     gesture = null;
+  });
+  hitEl.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openLightbox();
+    }
   });
 
   // Swipe dentro del visor ampliado.
@@ -297,6 +316,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     imgEl.src = product.image;
     imgEl.alt = product.name;
     imgEl.style.display = 'block';
+    hitEl.style.display = 'block';
     placeImage(start, false);
 
     wall.setZoomed(cell);
@@ -336,6 +356,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     imgEl.src = product.image;
     imgEl.alt = product.name;
     imgEl.style.display = 'block';
+    hitEl.style.display = 'block';
     placeImage(to, false);
     wall.setZoomed(cell);
     syncSuspended();
@@ -385,6 +406,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
       if (state?.phase !== 'out') return;
       state = null;
       imgEl.style.display = 'none';
+      hitEl.style.display = 'none';
       detailEl.replaceChildren();
       syncSuspended();
     }, 760);
@@ -638,6 +660,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
       imgEl.remove();
       detailEl.remove();
       lensEl.remove();
+      hitEl.remove();
       lightboxEl.remove();
     },
   };
