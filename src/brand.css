@@ -910,3 +910,77 @@ body {
   color: rgba(255, 255, 255, 0.72);
   font: 400 13px/1.55 var(--font-body);
 }
+
+/* ==========================================================================
+   Visor ampliado de la foto (se abre al tocar la imagen de la ficha)
+   ========================================================================= */
+
+.sm-lightbox {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: blur(6px);
+  cursor: zoom-out;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.sm-lightbox.is-on {
+  opacity: 1;
+}
+
+.sm-lightbox[hidden] {
+  display: none;
+}
+
+.sm-lightbox-img {
+  max-width: min(92vw, 900px);
+  max-height: 82vh;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.6));
+  transform: scale(0.96);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sm-lightbox.is-on .sm-lightbox-img {
+  transform: scale(1);
+}
+
+.sm-lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(10, 10, 12, 0.82);
+  color: #fff;
+  font: 500 24px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.sm-lightbox-close:hover {
+  background: var(--ads-accent);
+  border-color: var(--ads-accent);
+}
+
+/* En mobile la foto de la ficha se puede arrastrar: sin esto el navegador
+   interpreta el gesto como scroll de la página. */
+.sm.is-narrow .sm-zoom {
+  touch-action: none;
+}
+
+.sm.is-narrow .sm-lightbox-img {
+  max-width: 94vw;
+  max-height: 76vh;
+}

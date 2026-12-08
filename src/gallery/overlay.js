@@ -32,7 +32,28 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
   // zona (como una lente). Requiere el mouse sobre la imagen, por eso sólo se ve
   // con puntero fino.
   const lensEl = h('div', { class: 'sm-lens', 'aria-hidden': 'true' });
-  root.append(imgEl, detailEl, lensEl);
+
+  // Visor ampliado: se abre al tocar/clickear la foto, para ver el producto
+  // grande. También permite cambiar de ángulo con un swipe.
+  const lightboxImg = h('img', { class: 'sm-lightbox-img', alt: '', draggable: 'false' });
+  const lightboxClose = h(
+    'button',
+    { class: 'sm-lightbox-close', type: 'button', 'aria-label': 'Cerrar' },
+    '×',
+  );
+  const lightboxEl = h(
+    'div',
+    { class: 'sm-lightbox', 'data-ui': '1', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Foto ampliada' },
+    lightboxImg,
+    lightboxClose,
+  );
+  lightboxEl.hidden = true;
+  lightboxClose.addEventListener('click', () => closeLightbox());
+  lightboxEl.addEventListener('click', (event) => {
+    if (event.target === lightboxEl || event.target === lightboxImg) closeLightbox();
+  });
+
+  root.append(imgEl, detailEl, lensEl, lightboxEl);
   const LENS_ZOOM = 2.2;
   let lensSrc = '';
   root.addEventListener('pointermove', (event) => lensMove(event));
@@ -148,6 +169,109 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     imgEl.style.height = `${rect.h}px`;
   }
 
+  /* ---------------------- gestos sobre la foto de la ficha ------------------- */
+
+  /** ¿El punto cae dentro de la foto grande? @param {number} x @param {number} y */
+  function isOverImage(x, y) {
+    const rect = imgEl.getBoundingClientRect();
+    return rect.width > 0 && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  }
+
+  /** Cambia al ángulo anterior/siguiente del producto abierto. @param {number} direction */
+  function shiftImage(direction) {
+    if (!state || state.phase !== 'open') return false;
+    const record = wall.cellRecord(state.cell);
+    if (!record) return false;
+    const gallery = productImages(products[record.productIndex]);
+    if (gallery.length < 2) return false;
+
+    const current = imageIndex.get(record.productIndex) ?? 0;
+    const next = (current + direction + gallery.length) % gallery.length;
+    imageIndex.set(record.productIndex, next);
+    imgEl.src = gallery[next];
+    if (!lightboxEl.hidden) lightboxImg.src = gallery[next];
+    renderDetail();
+    return true;
+  }
+
+  function openLightbox() {
+    if (!state || state.phase !== 'open') return;
+    const record = wall.cellRecord(state.cell);
+    if (!record) return;
+    const product = products[record.productIndex];
+    const gallery = productImages(product);
+    lightboxImg.src = gallery[imageIndex.get(record.productIndex) ?? 0] ?? product.image;
+    lightboxImg.alt = product.name;
+    lensHide();
+    lightboxEl.hidden = false;
+    requestAnimationFrame(() => lightboxEl.classList.add('is-on'));
+  }
+
+  function closeLightbox() {
+    if (lightboxEl.hidden) return;
+    lightboxEl.classList.remove('is-on');
+    lightboxEl.hidden = true;
+  }
+
+  /** Gestos: swipe horizontal cambia de ángulo; toque corto abre el visor. */
+  let gesture = null;
+
+  function onGestureStart(event) {
+    if (!state || state.phase !== 'open' || !lightboxEl.hidden) return;
+    if (!isOverImage(event.clientX, event.clientY)) return;
+    gesture = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
+  }
+
+  function onGestureMove(event) {
+    if (!gesture || event.pointerId !== gesture.id) return;
+    if (Math.abs(event.clientX - gesture.x) > 8 || Math.abs(event.clientY - gesture.y) > 8) {
+      gesture.moved = true;
+    }
+  }
+
+  function onGestureEnd(event) {
+    if (!gesture || event.pointerId !== gesture.id) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    const { moved } = gesture;
+    gesture = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      shiftImage(dx < 0 ? 1 : -1);
+      return;
+    }
+    if (!moved && Math.abs(dx) < 8 && Math.abs(dy) < 8) openLightbox();
+  }
+
+  root.addEventListener('pointerdown', onGestureStart);
+  root.addEventListener('pointermove', onGestureMove);
+  root.addEventListener('pointerup', onGestureEnd);
+  root.addEventListener('pointercancel', () => {
+    gesture = null;
+  });
+
+  // Swipe dentro del visor ampliado.
+  let lightboxGesture = null;
+  lightboxEl.addEventListener('pointerdown', (event) => {
+    lightboxGesture = { x: event.clientX, y: event.clientY };
+  });
+  lightboxEl.addEventListener('pointerup', (event) => {
+    if (!lightboxGesture) return;
+    const dx = event.clientX - lightboxGesture.x;
+    const dy = event.clientY - lightboxGesture.y;
+    lightboxGesture = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) shiftImage(dx < 0 ? 1 : -1);
+  });
+
+  document.addEventListener('keydown', onKeyDown);
+
+  /** @param {KeyboardEvent} event */
+  function onKeyDown(event) {
+    if (event.key === 'Escape' && !lightboxEl.hidden) {
+      event.stopPropagation();
+      closeLightbox();
+    }
+  }
+
   function syncSuspended() {
     gallery.classList.toggle('is-blurred', !!state && state.phase !== 'out');
     onOpenChange?.(!!state);
@@ -156,6 +280,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
   /** @param {number} cell @param {boolean} animate */
   function open(cell, animate = true) {
     lensHide();
+    closeLightbox();
     const record = wall.cellRecord(cell);
     if (!record) return;
     if (state) {
@@ -236,6 +361,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
 
   function close() {
     if (!state || state.phase === 'out') return;
+    closeLightbox();
     const cell = state.cell;
     const product = products[wall.cellRecord(cell)?.productIndex ?? 0];
     const back = wall.imageRect(cell) ?? state.from;
@@ -273,6 +399,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
    */
   function step(direction, absoluteCell) {
     if (!state) return;
+    closeLightbox();
     const current = wall.cellRecord(state.cell);
     if (!current) return;
 
@@ -507,9 +634,11 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     },
     destroy() {
       clearTimeout(exitTimer);
+      document.removeEventListener('keydown', onKeyDown);
       imgEl.remove();
       detailEl.remove();
       lensEl.remove();
+      lightboxEl.remove();
     },
   };
 }
