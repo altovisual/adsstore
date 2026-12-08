@@ -234,8 +234,9 @@ export function renderCheckout(root, { router, products, usdArsRate = 0, payment
   function validateAll() {
     let firstInvalid = null;
     for (const spec of specs) {
-      // Mercado Pago collects the card itself, so its fields are not on the page.
-      if (paymentMode === 'mercadopago' && cardFieldNames.has(spec.name)) continue;
+      // Los datos de tarjeta ya no se piden: en Mercado Pago los toma su
+      // checkout y en modo demo no se reciben datos de pago.
+      if (cardFieldNames.has(spec.name)) continue;
       const ok = validateField(spec.name);
       if (!ok && !firstInvalid) firstInvalid = controls.get(spec.name);
     }
@@ -284,10 +285,31 @@ export function renderCheckout(root, { router, products, usdArsRate = 0, payment
    */
   function renderPayment() {
     const remote = paymentMode === 'mercadopago';
-    replace(paymentGrid, remote ? [mercadoPagoBlock()] : cardFields.map(buildField));
+    replace(paymentGrid, remote ? [mercadoPagoBlock()] : [demoBlock()]);
     paymentNote.textContent = remote
       ? 'El cobro se hace en pesos argentinos. Podés volver para revisar tu carrito: el pedido se crea cuando confirmás el pago.'
-      : 'Pago de prueba — la tarjeta se valida en tu navegador (Luhn + vencimiento) y no se manda a ningún lado. No se cobra nada.';
+      : 'Pago de prueba: no se pide ni se procesa ningún dato de tarjeta. No se cobra nada.';
+  }
+
+  /**
+   * Modo demo: no se piden datos de tarjeta. Pedirlos confunde y hace pensar
+   * que la tienda los guarda.
+   */
+  function demoBlock() {
+    return h(
+      'div',
+      { class: 'co-field co-field--full' },
+      h(
+        'div',
+        { class: 'co-demo' },
+        h('span', { class: 'co-demo-badge' }, 'Modo demostración'),
+        h(
+          'p',
+          { class: 'co-demo-text' },
+          'Esta tienda está en modo prueba. Al confirmar, el pedido se registra igual y lo podés ver en el panel, pero no se cobra nada ni se piden datos de tarjeta.',
+        ),
+      ),
+    );
   }
 
   function mercadoPagoBlock() {
@@ -542,8 +564,11 @@ export function renderCheckout(root, { router, products, usdArsRate = 0, payment
     window.setTimeout(() => {
       const order = orders.create({
         items: snapshot,
-        customer: { ...customer, name: value('cardName') },
-        cardLast4: cardLast4(value('cardNumber')),
+        customer: {
+          ...customer,
+          name: [customer.firstName, customer.lastName].filter(Boolean).join(' ').trim(),
+        },
+        cardLast4: '0000',
         rate,
       });
       cart.clear();
