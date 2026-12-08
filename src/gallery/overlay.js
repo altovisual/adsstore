@@ -1,0 +1,515 @@
+import { h, pad2 } from '../lib/dom.js';
+import { formatArs, money, usdToArs } from '../lib/format.js';
+import { productImages } from '../data/catalog.js';
+import { centerForColumn } from './layout.js';
+
+const EASE_SOFT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const EASE_FLIP = 'cubic-bezier(0.65, 0, 0.2, 1)';
+
+/**
+ * Product zoom.
+ *
+ * Clicking a pair lifts its photo out of the wall: the image is measured where
+ * it sits (FLIP `from`), the wall blurs back, and the photo glides to its detail
+ * position while the buy panel slides in. Closing reverses it.
+ */
+export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, sfx, onOpenChange, onAdd, onRouteChange }) {
+  /** @type {{ cell: number, phase: 'in'|'open'|'out', from: Rect, to: Rect }|null} */
+  let state = null;
+  /** @type {Map<number, string>} */
+  const sizes = new Map();
+  /** Imagen elegida por producto cuando tiene galería. @type {Map<number, number>} */
+  const imageIndex = new Map();
+  let exitTimer = 0;
+
+  /** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
+
+  const imgEl = h('img', { class: 'sm-zoom', alt: '', draggable: 'false' });
+  const detailEl = h('div', { class: 'sm-detail', 'data-ui': '1' });
+  imgEl.style.display = 'none';
+
+  // Lupa: al pasar el cursor sobre la foto grande de la ficha se agranda esa
+  // zona (como una lente). Requiere el mouse sobre la imagen, por eso sólo se ve
+  // con puntero fino.
+  const lensEl = h('div', { class: 'sm-lens', 'aria-hidden': 'true' });
+  root.append(imgEl, detailEl, lensEl);
+  const LENS_ZOOM = 2.2;
+  let lensSrc = '';
+  root.addEventListener('pointermove', (event) => lensMove(event));
+
+  /** Alto de la hoja inferior en mobile (igual que .sm.is-narrow .sm-panel). */
+  const NARROW_PANEL_RATIO = 0.54;
+  /** Primera fila libre debajo del botón de cerrar y del kicker numerado. */
+  const NARROW_BAND_TOP = 138;
+
+  /* ---------------------------------- lupa ---------------------------------- */
+
+  /** Mueve (o esconde) la lente según la posición del cursor sobre la foto. */
+  function lensMove(event) {
+    if (!state || state.phase !== 'open') {
+      lensEl.classList.remove('is-on');
+      return;
+    }
+    const rect = imgEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      lensEl.classList.remove('is-on');
+      return;
+    }
+    const inside =
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom;
+    if (!inside) {
+      lensEl.classList.remove('is-on');
+      return;
+    }
+
+    // La foto se dibuja con object-fit: contain; hay que mapear el cursor al
+    // rectángulo real de la imagen, no al del elemento.
+    const natW = imgEl.naturalWidth || 1;
+    const natH = imgEl.naturalHeight || 1;
+    const scale = Math.min(rect.width / natW, rect.height / natH);
+    const contentW = natW * scale;
+    const contentH = natH * scale;
+    const originX = rect.left + (rect.width - contentW) / 2;
+    const originY = rect.top + (rect.height - contentH) / 2;
+
+    const px = Math.min(1, Math.max(0, (event.clientX - originX) / contentW));
+    const py = Math.min(1, Math.max(0, (event.clientY - originY) / contentH));
+
+    if (lensSrc !== imgEl.src) {
+      lensEl.style.backgroundImage = `url("${imgEl.src}")`;
+      lensSrc = imgEl.src;
+    }
+
+    const rootRect = root.getBoundingClientRect();
+    // El diámetro lo define el CSS (responsive); acá sólo se lee.
+    const lensSize = lensEl.offsetWidth || 240;
+    lensEl.style.backgroundSize = `${contentW * LENS_ZOOM}px ${contentH * LENS_ZOOM}px`;
+    lensEl.style.backgroundPosition = `${-(px * contentW * LENS_ZOOM - lensSize / 2)}px ${
+      -(py * contentH * LENS_ZOOM - lensSize / 2)
+    }px`;
+    lensEl.style.left = `${event.clientX - rootRect.left - lensSize / 2}px`;
+    lensEl.style.top = `${event.clientY - rootRect.top - lensSize / 2}px`;
+    lensEl.classList.add('is-on');
+  }
+
+  function lensHide() {
+    lensEl.classList.remove('is-on');
+  }
+
+  /** @param {number} cell @returns {Rect} */
+  function detailRect(cell) {
+    const layout = wall.layout;
+    const product = products[wall.cellRecord(cell)?.productIndex ?? 0];
+    const aspect = product.width / product.height;
+    const C = layout.width;
+    const H = layout.height;
+
+    if (layout.narrow) {
+      // Mobile: la ficha es una hoja abajo. La prenda se acomoda en la banda que
+      // queda libre entre el botón de cerrar / kicker y la hoja, sin taparlos.
+      // NARROW_PANEL_RATIO refleja el max-height de .sm.is-narrow .sm-panel.
+      const panelTop = H * NARROW_PANEL_RATIO;
+      const bandTop = NARROW_BAND_TOP;
+      const available = Math.max(120, panelTop - bandTop - 10);
+      let height = Math.min(available, (C * 0.92) / aspect);
+      let width = height * aspect;
+      if (width > C * 0.92) {
+        width = C * 0.92;
+        height = width / aspect;
+      }
+      return {
+        x: (C - width) / 2,
+        y: bandTop + (available - height) / 2,
+        w: width,
+        h: height,
+      };
+    }
+    const span = C - 420 - layout.padX;
+    let width = Math.min(span * 0.88, 980);
+    let height = width / aspect;
+    if (height > H * 0.56) {
+      height = H * 0.56;
+      width = height * aspect;
+    }
+    return { x: layout.padX + (span - width) / 2, y: (H - height) / 2 + 10, w: width, h: height };
+  }
+
+  /** @param {Rect} rect @param {boolean} animate */
+  function placeImage(rect, animate) {
+    imgEl.style.transition = animate
+      ? `left 0.8s ${EASE_FLIP}, top 0.8s ${EASE_FLIP}, width 0.8s ${EASE_FLIP}, height 0.8s ${EASE_FLIP}`
+      : 'none';
+    imgEl.style.left = `${rect.x}px`;
+    imgEl.style.top = `${rect.y}px`;
+    imgEl.style.width = `${rect.w}px`;
+    imgEl.style.height = `${rect.h}px`;
+  }
+
+  function syncSuspended() {
+    gallery.classList.toggle('is-blurred', !!state && state.phase !== 'out');
+    onOpenChange?.(!!state);
+  }
+
+  /** @param {number} cell @param {boolean} animate */
+  function open(cell, animate = true) {
+    lensHide();
+    const record = wall.cellRecord(cell);
+    if (!record) return;
+    if (state) {
+      if (animate) step(0, cell);
+      else jumpTo(cell);
+      return;
+    }
+    clearTimeout(exitTimer);
+
+    const start = (animate ? wall.imageRect(cell) : null) ?? detailRect(cell);
+    state = { cell, phase: animate ? 'in' : 'open', from: start, to: start };
+
+    const product = products[record.productIndex];
+    imgEl.src = product.image;
+    imgEl.alt = product.name;
+    imgEl.style.display = 'block';
+    placeImage(start, false);
+
+    wall.setZoomed(cell);
+    syncSuspended();
+    onRouteChange?.(product);
+
+    if (!animate) {
+      state.phase = 'open';
+      state.to = detailRect(cell);
+      placeImage(state.to, false);
+      renderDetail();
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!state) return;
+        state.phase = 'open';
+        state.to = detailRect(cell);
+        placeImage(state.to, true);
+        renderDetail();
+      });
+    });
+  }
+
+  /**
+   * Jump straight to an open state (used for deep links and back/forward where
+   * there is no card to fly out of).
+   * @param {number} cell
+   */
+  function jumpTo(cell) {
+    const record = wall.cellRecord(cell);
+    if (!record) return;
+    const product = products[record.productIndex];
+    const to = detailRect(cell);
+    state = { cell, phase: 'open', from: to, to };
+    imgEl.src = product.image;
+    imgEl.alt = product.name;
+    imgEl.style.display = 'block';
+    placeImage(to, false);
+    wall.setZoomed(cell);
+    syncSuspended();
+    renderDetail();
+    onRouteChange?.(product);
+  }
+
+  /** @param {number} productIndex */
+  function nearestCell(productIndex) {
+    const layout = wall.layout;
+    let best = null;
+    let bestDistance = Infinity;
+    for (const record of wall.cells.values()) {
+      if (record.productIndex !== productIndex) continue;
+      const distance = Math.abs(centerForColumn(record.column, layout) - wall.state.x);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = record.cell;
+      }
+    }
+    return best;
+  }
+
+  function close() {
+    if (!state || state.phase === 'out') return;
+    const cell = state.cell;
+    const product = products[wall.cellRecord(cell)?.productIndex ?? 0];
+    const back = wall.imageRect(cell) ?? state.from;
+
+    state = { ...state, phase: 'out', to: back };
+    placeImage(back, true);
+
+    // Alto real de la hoja: el aviso de "agregado" se apoya justo arriba.
+    requestAnimationFrame(() => {
+      if (panel.isConnected) root.style.setProperty('--sheet-h', `${Math.round(panel.getBoundingClientRect().height)}px`);
+    });
+
+    detailEl.replaceChildren();
+    gallery.classList.remove('is-blurred');
+    wall.setZoomed(null);
+    onRouteChange?.(null);
+
+    syncSuspended();
+    clearTimeout(exitTimer);
+    exitTimer = window.setTimeout(() => {
+      if (state?.phase !== 'out') return;
+      state = null;
+      imgEl.style.display = 'none';
+      detailEl.replaceChildren();
+      syncSuspended();
+    }, 760);
+
+    void product;
+  }
+
+  /**
+   * Move to another pair while zoomed.
+   * @param {number} direction
+   * @param {number} [absoluteCell]
+   */
+  function step(direction, absoluteCell) {
+    if (!state) return;
+    const current = wall.cellRecord(state.cell);
+    if (!current) return;
+
+    const count = products.length;
+    const nextProductIndex =
+      absoluteCell !== undefined
+        ? (wall.cellRecord(absoluteCell)?.productIndex ?? 0)
+        : (((current.productIndex + direction) % count) + count) % count;
+
+    const nextCell = absoluteCell !== undefined ? absoluteCell : bestCellForProduct(current.column, nextProductIndex);
+    if (nextCell === undefined || nextCell === null) return;
+
+    const nextRecord = wall.cellRecord(nextCell);
+    if (!nextRecord) return;
+
+    wall.setZoomed(nextCell);
+    wall.centerOn(nextRecord.column);
+    sfx?.('click');
+
+    state = { cell: nextCell, phase: 'open', from: state.to, to: detailRect(nextCell) };
+    placeImage(state.to, true);
+    imgEl.src = products[nextRecord.productIndex].image;
+    imgEl.alt = products[nextRecord.productIndex].name;
+    renderDetail();
+    onRouteChange?.(products[nextRecord.productIndex]);
+  }
+
+  /**
+   * The visible cell showing `productIndex`, preferring the one nearest the
+   * reference column so the wall does not jump across the ring.
+   * @param {number} nearColumn @param {number} productIndex
+   */
+  function bestCellForProduct(nearColumn, productIndex) {
+    let best = null;
+    let bestDistance = Infinity;
+    for (const record of wall.cells.values()) {
+      if (record.productIndex !== productIndex) continue;
+      const distance = Math.abs(record.column - nearColumn);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = record.cell;
+      }
+    }
+    return best;
+  }
+
+  function renderDetail() {
+    if (!state || state.phase !== 'open') return;
+    const record = wall.cellRecord(state.cell);
+    if (!record) return;
+    const product = products[record.productIndex];
+    const count = products.length;
+    const chosen = sizes.get(record.productIndex) ?? (product.sizes.length === 1 ? product.sizes[0] : '');
+    if (chosen && !sizes.has(record.productIndex)) sizes.set(record.productIndex, chosen);
+
+    // Aviso accesible: se anuncia apenas aparece y vuelve a anunciarse cada vez
+    // que el usuario intenta agregar sin talle.
+    const hint = h(
+      'span',
+      { class: 'sm-panel-hint', role: 'alert', 'aria-live': 'assertive', hidden: true },
+      'Elegí un talle para continuar',
+    );
+
+    const sizeButtons = product.sizes.map((size) =>
+      h(
+        'button',
+        {
+          class: 'sm-sz',
+          type: 'button',
+          role: 'radio',
+          'aria-checked': size === chosen ? 'true' : 'false',
+          onclick: () => {
+            sizes.set(record.productIndex, size);
+            hint.hidden = true;
+            sizeGrid.classList.remove('is-alert');
+            record.el.classList.remove('is-nudge');
+            renderDetail();
+          },
+        },
+        size,
+      ),
+    );
+
+    const sizeGrid = h('div', { class: 'sm-size-grid', role: 'radiogroup', 'aria-label': 'Talle' }, sizeButtons);
+
+    const add = h(
+      'button',
+      {
+        class: 'sm-btn sm-panel-add',
+        type: 'button',
+        onclick: () => {
+          if (!chosen) {
+            hint.hidden = false;
+            sizeGrid.classList.remove('is-alert');
+            // Reinicia la animación de aviso aunque el usuario insista.
+            void sizeGrid.offsetWidth;
+            sizeGrid.classList.add('is-alert');
+            record.el.classList.add('is-nudge');
+            sizeGrid.querySelector('.sm-sz')?.focus({ preventScroll: true });
+            window.setTimeout(() => {
+              sizeGrid.classList.remove('is-alert');
+              record.el.classList.remove('is-nudge');
+            }, 900);
+            return;
+          }
+          onAdd?.(product, chosen);
+        },
+      },
+      'Agregar al carrito',
+    );
+
+    const gallery = productImages(product);
+    const activeImage = Math.min(imageIndex.get(record.productIndex) ?? 0, gallery.length - 1);
+    if (gallery.length > 1) imgEl.src = gallery[activeImage];
+
+    // Si hay fotos de otros ángulos, se cambian con puntos discretos: la imagen
+    // grande sigue siendo un recorte con transparencia, nunca una miniatura
+    // cuadrada.
+    const dots =
+      gallery.length > 1
+        ? h(
+            'div',
+            { class: 'sm-panel-dots', role: 'group', 'aria-label': 'Ángulos del producto' },
+            gallery.map((source, index) =>
+              h('button', {
+                class: `sm-dot${index === activeImage ? ' is-active' : ''}`,
+                type: 'button',
+                'aria-label': `Ángulo ${index + 1} de ${gallery.length}`,
+                'aria-pressed': index === activeImage ? 'true' : 'false',
+                onclick: () => {
+                  imageIndex.set(record.productIndex, index);
+                  imgEl.src = source;
+                  renderDetail();
+                },
+              }),
+            ),
+          )
+        : null;
+
+    const panel = h(
+      'div',
+      { class: 'sm-panel sm-in' },
+      h(
+        'div',
+        { class: 'sm-panel-head' },
+        h('span', { class: 'sm-panel-name' }, product.name),
+        h('span', { class: 'sm-panel-colorway' }, product.colorway),
+        h(
+          'span',
+          { class: 'sm-panel-price' },
+          money(product.price),
+          usdArsRate > 0 ? h('span', { class: 'sm-panel-price-ars' }, formatArs(usdToArs(product.price, usdArsRate))) : null,
+        ),
+      ),
+      dots,
+      h(
+        'div',
+        { class: 'sm-panel-sizes' },
+        h('div', { class: 'sm-panel-sizehead' }, h('span', { class: 'sm-kicker is-light' }, 'Elegí tu talle'), hint),
+        sizeGrid,
+      ),
+      add,
+    );
+
+    detailEl.replaceChildren(
+      h(
+        'div',
+        { class: 'sm-detail-count sm-in' },
+        `${pad2(record.productIndex + 1)} / ${pad2(count)}${product.category ? ` — ${product.category}` : ''}`,
+      ),
+      panel,
+      h(
+        'div',
+        { class: 'sm-nav sm-in' },
+        h(
+          'div',
+          { class: 'sm-nav-group' },
+          h(
+            'button',
+            { class: 'sm-nav-btn', type: 'button', 'aria-label': 'Anterior', onclick: () => step(-1) },
+            '←',
+          ),
+          h('button', { class: 'sm-nav-btn', type: 'button', 'aria-label': 'Siguiente', onclick: () => step(1) }, '→'),
+        ),
+        h(
+          'button',
+          { class: 'sm-nav-btn sm-nav-close', type: 'button', 'aria-label': 'Cerrar', title: 'Cerrar', onclick: close },
+          '×',
+        ),
+      ),
+    );
+  }
+
+  return {
+    open,
+    /**
+     * Open a pair by catalog index, choosing the card nearest the current view.
+     * @param {number} productIndex @param {boolean} [animate]
+     */
+    openProduct(productIndex, animate = true) {
+      const cell = nearestCell(productIndex);
+      if (cell == null) return;
+      if (state) {
+        if (animate) step(0, cell);
+        else jumpTo(cell);
+      } else {
+        open(cell, animate);
+      }
+    },
+    lensMove,
+    lensHide,
+    close,
+    step,
+    /**
+     * Re-measure the open pair after a viewport change.
+     */
+    relayout() {
+      if (!state) return;
+      state.to = detailRect(state.cell);
+      placeImage(state.to, false);
+    },
+    isOpen() {
+      return !!state;
+    },
+    cell() {
+      return state?.cell ?? null;
+    },
+    product() {
+      if (!state) return null;
+      const record = wall.cellRecord(state.cell);
+      return record ? products[record.productIndex] : null;
+    },
+    destroy() {
+      clearTimeout(exitTimer);
+      imgEl.remove();
+      detailEl.remove();
+      lensEl.remove();
+    },
+  };
+}

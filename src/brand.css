@@ -1,0 +1,881 @@
+/* ==========================================================================
+   AndresStore — identidad de marca (brandbook v1.0)
+   Negro #000, superficies #0A0A0C / #121216, rojo racing #DB1E26.
+   Display: Chakra Petch · Texto: Inter · Números: JetBrains Mono.
+   ========================================================================== */
+
+:root {
+  --ads-bg: #000000;
+  --ads-surface: #0a0a0c;
+  --ads-card: #121216;
+  --ads-border: #24242b;
+  --ads-accent: #db1e26;
+  --ads-accent-hover: #b8141b;
+  --ads-text: #ffffff;
+  --ads-muted: #9ca3af;
+
+  --font-display: 'Chakra Petch', 'Inter Tight', Inter, -apple-system, Helvetica, Arial, sans-serif;
+  --font-body: 'Inter', 'Inter Tight', -apple-system, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html,
+body {
+  background: var(--ads-bg);
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+::selection {
+  background: var(--ads-accent);
+  color: #fff;
+}
+
+/* ------------------------------- logotipo -------------------------------- */
+
+.brand-mark {
+  display: block;
+  width: auto;
+  max-width: 100%;
+}
+
+.sm-logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sm-logo .brand-mark {
+  height: 26px;
+}
+
+.ad-brand .brand-mark {
+  height: 30px;
+}
+
+.brand-icon {
+  display: block;
+  border-radius: 10px;
+}
+
+/* ------------------------------ superficies ------------------------------- */
+
+.sm {
+  background: var(--ads-bg);
+}
+
+.sm-panel {
+  background: var(--ads-card);
+  border-color: var(--ads-border);
+}
+
+.ad {
+  background: var(--ads-bg);
+}
+
+.ad-top {
+  background: var(--ads-bg);
+  border-bottom-color: var(--ads-border);
+}
+
+.ad-kpi,
+.ad-panel,
+.ad-list-block {
+  background: var(--ads-card);
+  border-color: var(--ads-border);
+}
+
+.ad-drawer {
+  background: var(--ads-surface);
+  border-left-color: var(--ads-border);
+}
+
+.ad-scrim {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+/* --------------------------------- CTAs ---------------------------------- */
+/* El brandbook reserva el rojo para acciones: botón, no decoración. */
+
+.sm-btn,
+.co-place,
+.ad-new {
+  background: var(--ads-accent);
+  border-color: var(--ads-accent);
+  color: #fff;
+}
+
+.sm-btn:hover:not(:disabled),
+.co-place:hover:not(:disabled),
+.ad-new:hover:not(:disabled) {
+  background: var(--ads-accent-hover);
+  border-color: var(--ads-accent-hover);
+}
+
+.sm-btn:active:not(:disabled),
+.co-place:active:not(:disabled),
+.ad-new:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.sm-bag-checkout {
+  background: var(--ads-accent);
+  border-color: var(--ads-accent);
+  color: #fff;
+}
+
+.sm-bag-checkout:not(:disabled):hover {
+  background: var(--ads-accent-hover);
+  color: #fff;
+}
+
+/* ------------------------------- tipografía ------------------------------- */
+
+.sm-panel-name,
+.co-title,
+.co-empty-title,
+.ad-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sm-cell-price,
+.sm-panel-price-usd,
+.sm-panel-price-ars,
+.sm-bag-price,
+.sm-bag-amount,
+.co-line-price,
+.co-line-price-usd,
+.co-total-amount,
+.ad-price,
+.ad-kpi-value,
+.ad-rank-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.sm-kicker,
+.ad-kpi-label,
+.ad-count,
+.ad-block-title {
+  font-family: var(--font-body);
+}
+
+/* ------------------------------- detalles -------------------------------- */
+
+.sm-detail-count {
+  color: var(--ads-muted);
+}
+
+.ad-tab.is-active {
+  background: var(--ads-accent);
+  color: #fff;
+}
+
+.ad-chip.is-active,
+.ad-seg.is-active {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+}
+
+.ad-status.is-paid {
+  background: rgba(219, 30, 38, 0.16);
+  color: #ff6b73;
+}
+
+/* En mobile el logotipo baja un escalón para no empujar las acciones. */
+@media (max-width: 759.98px) {
+  .sm-logo .brand-mark {
+    height: 22px;
+  }
+}
+
+/* El puntero del muro mantiene el plateado: sobre negro el rojo se pierde. */
+.ad-check input,
+.ad-input:focus,
+.co-field input:focus,
+.co-field select:focus,
+.co-field textarea:focus {
+  border-color: var(--ads-accent);
+}
+/* ------------------------- resumen del checkout -------------------------- */
+/* El brandbook define tarjetas en Gris Grafito: la hoja del resumen deja de ser
+   blanca para no cortar la paleta oscura. */
+
+.co-summary {
+  background: var(--ads-card);
+  border: 1px solid var(--ads-border);
+  color: var(--ads-text);
+}
+
+.co-summary-title {
+  color: #fff;
+}
+
+.co-summary-count,
+.co-line-name,
+.co-line-meta,
+.co-total-row.is-muted,
+.co-fineprint,
+.co-edit,
+.co-line-price-usd {
+  color: var(--ads-muted);
+}
+
+.co-line-thumb {
+  background: var(--ads-surface);
+}
+
+.co-total-row:not(.is-muted) {
+  border-top-color: var(--ads-border);
+}
+
+.co-total-amount {
+  background: var(--ads-accent);
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 6px;
+}
+
+.co-edit:hover {
+  color: #fff;
+  border-color: var(--ads-border);
+}
+
+/* ==========================================================================
+   Secciones de la tienda
+   ========================================================================= */
+
+.sm-topbar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 12;
+  pointer-events: none;
+  /* Franja de chrome: el degradado separa los controles de la foto del fondo. */
+  padding-bottom: 20px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.6) 62%, rgba(0, 0, 0, 0) 100%);
+}
+
+.sm-sections {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  top: calc(var(--header-h) + 6px);
+  pointer-events: auto;
+}
+
+/* El topbar no captura clicks (deja pasar el arrastre del muro), pero el header
+   y sus botones sí: sin esto el logo, FX y el carrito quedaban muertos. */
+.sm-topbar .sm-header {
+  pointer-events: auto;
+}
+
+.sm-sections-track {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.sm-sections-track::-webkit-scrollbar {
+  display: none;
+}
+
+.sm-section-link {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: 500 11px/1 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: inherit;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.sm-section-link:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.sm-section-link.is-active {
+  background: var(--ads-accent);
+  border-color: var(--ads-accent);
+  color: #fff;
+}
+
+/* Sección sin productos */
+
+.sm-empty {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  top: 50%;
+  transform: translateY(-40%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.sm-empty-title {
+  font: 700 40px/1.05 var(--font-display);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.sm-empty-body {
+  font: 400 14px/1.5 var(--font-body);
+  color: rgba(255, 255, 255, 0.55);
+  max-width: 42ch;
+  margin: 0;
+}
+
+.sm-empty-actions {
+  margin-top: 8px;
+}
+
+@media (max-width: 759.98px) {
+  .sm-sections {
+    top: calc(var(--header-h) + 2px);
+  }
+
+  .sm-section-link {
+    padding: 7px 12px;
+    font-size: 10px;
+  }
+
+  .sm-empty-title {
+    font-size: 28px;
+  }
+}
+
+/* Selector de secciones del panel */
+
+.ad-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ad-section-toggle {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: 500 11px/1 var(--font-body);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.ad-section-toggle:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.ad-section-toggle.is-on {
+  background: var(--ads-accent);
+  border-color: var(--ads-accent);
+  color: #fff;
+}
+
+/* ==========================================================================
+   Lupa de detalle y galería del producto
+   ========================================================================= */
+
+.sm-lens {
+  position: absolute;
+  z-index: 11;
+  /* Cuadrado redondeado: crece con la pantalla, tope en 420 px. */
+  width: clamp(280px, 25vw, 420px);
+  aspect-ratio: 1;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background-color: #0a0a0c;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 0.14s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+  will-change: transform, background-position;
+}
+
+.sm-lens.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Puntos de ángulos: la foto grande sigue siendo la protagonista */
+
+.sm-panel-dots {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sm-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: inherit;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.sm-dot:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.sm-dot.is-active {
+  background: var(--ads-accent);
+  transform: scale(1.15);
+}
+
+/* Galería del editor de productos */
+
+.ad-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ad-slot {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 10px;
+  border: 1px solid var(--ads-border);
+  background: var(--ads-surface);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.ad-slot img {
+  max-width: 88%;
+  max-height: 88%;
+  object-fit: contain;
+}
+
+.ad-slot.is-cover {
+  border-color: var(--ads-accent);
+}
+
+.ad-slot-badge {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  font: 600 8px/1 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--ads-accent);
+  border-radius: 4px;
+  padding: 3px 4px;
+}
+
+.ad-slot-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font: 600 13px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.ad-slot-add {
+  border-style: dashed;
+  color: rgba(255, 255, 255, 0.5);
+  font: 600 20px/1 var(--font-body);
+  cursor: pointer;
+  gap: 2px;
+}
+
+.ad-slot-add:hover {
+  border-color: var(--ads-accent);
+  color: #fff;
+}
+
+.ad-slot-add .ad-hint {
+  font-size: 9px;
+}
+
+/* El contador de la ficha no debe quedar debajo de la barra de secciones */
+.sm-detail-count {
+  top: calc(var(--header-h) + var(--sections-h, 0px) + 8px);
+}
+
+@media (hover: none), (max-width: 759.98px) {
+  .sm-lens {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Ficha en mobile: menos ruido, aviso abajo
+   ========================================================================= */
+
+@media (max-width: 759.98px) {
+  /* Las secciones son navegación del muro: dentro de la ficha sólo estorban. */
+  .sm.is-narrow.is-detail .sm-sections {
+    display: none;
+  }
+
+  /* El contador queda pegado al header, debajo de las flechas. */
+  .sm.is-narrow.is-detail .sm-detail-count {
+    top: calc(var(--header-h) + 56px);
+  }
+
+  /* Aviso de "agregado": snackbar arriba de la hoja, oscuro y compacto. */
+  .sm.is-narrow .sm-toast {
+    top: auto;
+    bottom: calc(var(--sheet-h, 54%) + 10px);
+    max-width: 88vw;
+    padding: 9px 12px 9px 16px;
+    border-radius: 14px;
+    background: var(--ads-card);
+    border: 1px solid var(--ads-border);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.25;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    transform: translateX(-50%) translateY(14px);
+  }
+
+  .sm.is-narrow .sm-toast.is-visible {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .sm.is-narrow .sm-toast-action {
+    color: #fff;
+    background: var(--ads-accent);
+    padding: 7px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+}
+
+@media (max-width: 759.98px) {
+  .sm.is-narrow .sm-toast-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 52vw;
+  }
+}
+
+/* ==========================================================================
+   Carrito en mobile: encabezado limpio
+   ========================================================================= */
+
+.sm-bag-head-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sm-bag-brand {
+  height: 18px;
+  width: auto;
+}
+
+.sm-bag-title {
+  white-space: nowrap;
+}
+
+@media (max-width: 759.98px) {
+  /* El topbar del muro no debe asomarse sobre la hoja blanca del carrito. */
+  .sm.is-narrow.is-bag-open .sm-topbar {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Controles de la ficha: flechas a la izquierda, cerrar a la derecha
+   ========================================================================= */
+
+.sm-nav {
+  left: var(--pad-x);
+  right: var(--pad-x);
+  top: calc(var(--header-h) + 6px);
+  bottom: auto;
+  gap: 0;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.sm-nav-group {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.sm-nav-btn {
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  /* Opaco: si es translúcido, sobre la campera blanca del fondo el botón se
+     vuelve claro y el ícono pierde contraste. */
+  background: rgba(10, 10, 12, 0.82);
+  color: #fff;
+  font: 500 16px/1 var(--font-body);
+  cursor: inherit;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  pointer-events: auto;
+}
+
+.sm-nav-btn:hover {
+  background: var(--ads-accent);
+  border-color: var(--ads-accent);
+}
+
+.sm-nav-btn:active {
+  transform: scale(0.94);
+}
+
+.sm-nav-close {
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  line-height: 1;
+  padding-bottom: 2px;
+}
+
+@media (max-width: 759.98px) {
+  .sm.is-narrow .sm-nav {
+    left: 16px;
+    right: 16px;
+    top: calc(var(--header-h) + 6px);
+    bottom: auto;
+  }
+}
+
+/* En la ficha los controles van arriba; las secciones (navegación del muro) se
+   ocultan para no competir con ellos. */
+.sm.is-detail .sm-sections {
+  display: none;
+}
+
+.sm.is-detail .sm-detail-count {
+  top: calc(var(--header-h) + 60px);
+}
+
+@media (max-width: 759.98px) {
+  .sm.is-narrow.is-detail .sm-detail-count {
+    top: calc(var(--header-h) + 56px);
+  }
+}
+
+/* ==========================================================================
+   Carrito: icono + contador
+   ========================================================================= */
+
+.sm-bag-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.sm-bag-btn:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sm-bag-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.sm-bag-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sm-bag-count {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ads-accent);
+  color: #fff;
+  font: 600 10px/18px var(--font-mono);
+  text-align: center;
+  box-shadow: 0 0 0 2px #000;
+}
+
+.sm-bag-count[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Mercado Pago: logo en el botón y en el bloque de pago
+   ========================================================================= */
+
+.co-place {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* El logo va en su chip blanco para que el azul de la marca se lea sobre el rojo. */
+.pay-logo {
+  display: block;
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.pay-logo[hidden] {
+  display: none;
+}
+
+.co-place-label,
+.pay-logo {
+  position: relative;
+  z-index: 1;
+}
+
+.co-mp-badge {
+  gap: 6px;
+}
+
+/* Dentro del badge azul el icono va en blanco, vía máscara del mismo SVG. */
+.co-mp-logo {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background: #fff;
+  -webkit-mask: url('/brand/mercadopago.svg') center / contain no-repeat;
+  mask: url('/brand/mercadopago.svg') center / contain no-repeat;
+}
+
+/* --------------------------------------------------------------------------
+   Ola de distorsión al pagar (adaptación CSS de Runeglow «distortion waves»,
+   que es WebGL: acá la franja de color barre el botón y el contenido se inclina)
+   -------------------------------------------------------------------------- */
+
+.co-place-wave {
+  position: absolute;
+  inset: -30% -10%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    100deg,
+    #00b1ea 0%,
+    #0a4fd8 26%,
+    #0a0080 48%,
+    #00d1a3 70%,
+    #ffe600 100%
+  );
+  filter: blur(9px) saturate(1.15);
+  transform: translateY(115%) skewY(3deg);
+}
+
+.co-place-wave::after {
+  /* Reflejo más claro: da la sensación de cromatismo en el borde de la ola. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), transparent 62%);
+  mix-blend-mode: screen;
+}
+
+.co-place.is-waving .co-place-wave {
+  animation: pay-wave 780ms cubic-bezier(0.34, 0.72, 0.24, 1) forwards;
+}
+
+.co-place.is-waving .co-place-label,
+.co-place.is-waving .pay-logo {
+  animation: pay-wave-bend 780ms cubic-bezier(0.34, 0.72, 0.24, 1) forwards;
+}
+
+@keyframes pay-wave {
+  0% {
+    opacity: 0;
+    transform: translateY(115%) skewY(4deg) scaleY(1.15);
+  }
+  18% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.95;
+    transform: translateY(0%) skewY(0deg) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-125%) skewY(-3deg) scaleY(0.9);
+  }
+}
+
+@keyframes pay-wave-bend {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-1.5px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co-place.is-waving .co-place-wave,
+  .co-place.is-waving .co-place-label,
+  .co-place.is-waving .pay-logo {
+    animation: none;
+  }
+}
+
+
+
+

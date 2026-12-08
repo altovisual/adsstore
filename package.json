@@ -1,0 +1,15 @@
+{
+  "name": "solemate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Solemate — 3D sneaker gallery store. A faithful, dependency-free clone of the Framer reference, with a working storefront.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "preview": "node server.mjs --port=4173"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

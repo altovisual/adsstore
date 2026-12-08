@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+.pnpm-store/
+.npm-cache/
+
+# local captures / throwaway output
+shots/
+
+# secrets and customer data
+.env
+data/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# capturas de ingeniería inversa del sitio original (material de referencia)
+ref/
+
+# clave SSH local del repo (nunca versionar)
+.ssh/
