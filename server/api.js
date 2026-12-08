@@ -342,6 +342,13 @@ export function createApi({ config, store, catalog, rates, analytics, admin, log
     try {
       if (await admin.handle(req, res)) return true;
 
+      // Chequeo de salud para el hosting (Railway, uptime monitors). No toca
+      // servicios externos: sólo confirma que el proceso responde.
+      if (req.method === 'GET' && pathname === '/api/health') {
+        sendJson(res, 200, { ok: true, products: catalog.list().length, mode: config.mode });
+        return true;
+      }
+
       if (req.method === 'GET' && pathname === '/api/config') {
         sendJson(res, 200, publicConfig());
         return true;
