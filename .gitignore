@@ -19,3 +19,6 @@ ref/
 
 # clave SSH local del repo (nunca versionar)
 .ssh/
+
+# salida del build estático (Vercel)
+dist/
