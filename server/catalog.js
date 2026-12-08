@@ -224,11 +224,23 @@ export function normalizeProduct(raw, { products, currentId, imageDirs }) {
   };
 }
 
+/** Catálogo semilla versionado en el repo, si existe. @param {string} file @returns {any[]|null} */
+function readSeed(file) {
+  if (!file) return null;
+  try {
+    const parsed = JSON.parse(readFileSync(file, 'utf8'));
+    const products = Array.isArray(parsed?.products) ? parsed.products : [];
+    return products.length ? products : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * @param {string} file
- * @param {{ logger?: { log?: Function, warn?: Function } }} [options]
+ * @param {{ logger?: { log?: Function, warn?: Function }, publicDir?: string, seedFile?: string }} [options]
  */
-export function createCatalog(file, { logger = console, publicDir = '' } = {}) {
+export function createCatalog(file, { logger = console, publicDir = '', seedFile = '' } = {}) {
   /** @type {{ version: number, updatedAt: string, products: any[] }|null} */
   let data = null;
   /** @type {Promise<unknown>} */
@@ -244,14 +256,24 @@ export function createCatalog(file, { logger = console, publicDir = '' } = {}) {
         products: Array.isArray(parsed?.products) ? parsed.products : [],
       };
     } catch {
-      // Primer arranque: sembrar con el catálogo original (todos los talles).
+      // Primer arranque (o volumen vacío): si hay un catálogo semilla versionado
+      // en el repo, se usa tal cual — conserva secciones, imágenes y órdenes.
+      const seeded = readSeed(seedFile);
+      if (seeded) {
+        data = { version: 1, updatedAt: new Date().toISOString(), products: seeded };
+        persist();
+        logger.log?.(`[catalog] catálogo inicial desde ${seedFile} (${seeded.length} productos)`);
+        return data;
+      }
+
+      // Respaldo: sembrar desde el código con todos los talles.
       const now = new Date().toISOString();
       data = {
         version: 1,
         updatedAt: now,
         products: SEED_PRODUCTS.map((product, index) => {
-          const file = publicDir ? resolvePublicFile(product.image, publicDir) : null;
-          const size = file ? measureImageFile(file) : null;
+          const fsPath = publicDir ? resolvePublicFile(product.image, publicDir) : null;
+          const size = fsPath ? measureImageFile(fsPath) : null;
           return {
           ...product,
           width: size?.width ?? 0,

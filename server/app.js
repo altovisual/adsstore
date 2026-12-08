@@ -73,7 +73,10 @@ export function buildApp() {
   }
 
   const store = createOrderStore(config.ordersFile);
-  const catalog = createCatalog(config.catalogFile, { publicDir: config.publicDir });
+  const catalog = createCatalog(config.catalogFile, {
+    publicDir: config.publicDir,
+    seedFile: join(root, 'data', 'catalog.seed.json'),
+  });
   const rates = createRateProvider({
     fallback: config.usdArsRate,
     source: config.p2p.source,

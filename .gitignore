@@ -8,7 +8,8 @@ shots/
 
 # secrets and customer data (solo la carpeta raíz: src/data/ SÍ se versiona)
 .env
-/data/
+/data/*
+!/data/catalog.seed.json
 
 # OS noise
 .DS_Store

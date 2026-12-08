@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08T15:54:20.403Z",
+  "products": [
+    {
+      "id": "yWZsrLJhJ",
+      "slug": "penny-loafer",
+      "name": "Penny Loafer",
+      "category": "Mocasines",
+      "colorway": "Taupe Suede / Cream Sole",
+      "price": 145,
+      "image": "/media/penny-loafer.png",
+      "blurb": "A soft suede penny loafer on a stacked cream sole. Unlined vamp, hand-stitched apron and a low profile that sits under a trouser break.",
+      "width": 1846,
+      "height": 651,
+      "sizes": [
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "12"
+      ],
+      "active": true,
+      "sortOrder": 0,
+      "createdAt": "2026-12-07T22:32:57.294Z",
+      "updatedAt": "2026-12-07T22:32:57.294Z",
+      "sections": [
+        "zapatillas"
+      ],
+      "images": [
+        "/media/penny-loafer.png"
+      ]
+    },
+    {
+      "id": "pMhFE3X16",
+      "slug": "trail-hiker-mid",
+      "name": "Trail Hiker Mid",
+      "category": "Botas",
+      "colorway": "Stone / Black / Orange",
+      "price": 175,
+      "image": "/media/trail-hiker-mid.png",
+      "blurb": "A mid-cut hiker with a lugged rubber outsole, padded collar and a stone nubuck upper. Built for wet pavement and long weekends.",
+      "width": 1340,
+      "height": 813,
+      "sizes": [
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "12"
+      ],
+      "active": true,
+      "sortOrder": 1,
+      "createdAt": "2026-12-07T22:32:57.294Z",
+      "updatedAt": "2026-12-07T22:32:57.294Z",
+      "sections": [
+        "zapatillas"
+      ],
+      "images": [
+        "/media/trail-hiker-mid.png"
+      ]
+    },
+    {
+      "id": "XBk65bERR",
+      "slug": "cap-toe-oxford",
+      "name": "Cap-Toe Oxford",
+      "category": "Zapatos de vestir",
+      "colorway": "Chestnut Leather",
+      "price": 210,
+      "image": "/media/cap-toe-oxford.png",
+      "blurb": "Goodyear-welted chestnut calfskin with a closed lacing and a hand-burnished cap toe. A shoe that keeps its shape for a decade.",
+      "width": 1756,
+      "height": 701,
+      "sizes": [
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "12"
+      ],
+      "active": true,
+      "sortOrder": 2,
+      "createdAt": "2026-12-07T22:32:57.294Z",
+      "updatedAt": "2026-12-07T22:32:57.294Z",
+      "sections": [
+        "zapatillas"
+      ],
+      "images": [
+        "/media/cap-toe-oxford.png"
+      ]
+    },
+    {
+      "id": "MK5o6M0Pk",
+      "slug": "work-boot",
+      "name": "Work Boot",
+      "category": "Botas",
+      "colorway": "Tobacco Suede / Gum",
+      "price": 165,
+      "image": "/media/work-boot.png",
+      "blurb": "Six-inch tobacco suede work boot with a gum commando sole, speed hooks and a resoleable welt. Wears in, not out.",
+      "width": 1324,
+      "height": 817,
+      "sizes": [
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "12"
+      ],
+      "active": true,
+      "sortOrder": 3,
+      "createdAt": "2026-12-07T22:32:57.294Z",
+      "updatedAt": "2026-12-07T22:32:57.294Z",
+      "sections": [
+        "zapatillas"
+      ],
+      "images": [
+        "/media/work-boot.png"
+      ]
+    },
+    {
+      "id": "pYazZP7sJ",
+      "slug": "court-high",
+      "name": "Court High",
+      "category": "Zapatillas",
+      "colorway": "Varsity Red / Black / Sail",
+      "price": 180,
+      "image": "/media/court-high.png",
+      "blurb": "A varsity-red high-top on a sail midsole. Tumbled leather panels, a padded ankle collar and a herringbone outsole.",
+      "width": 1476,
+      "height": 887,
+      "sizes": [
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "12"
+      ],
+      "active": true,
+      "sortOrder": 4,
+      "createdAt": "2026-12-07T22:32:57.294Z",
+      "updatedAt": "2026-12-07T22:32:57.294Z",
+      "sections": [
+        "zapatillas"
+      ],
+      "images": [
+        "/media/court-high.png"
+      ]
+    },
+    {
+      "id": "WNmWtjB3d",
+      "slug": "canvas-low",
+      "name": "Canvas Low",
+      "category": "Zapatillas",
+      "colorway": "Black / Egret",
+      "price": 75,
+      "image": "/media/canvas-low.png",
+      "blurb": "The everyday low: 12oz black canvas, egret foxing tape and a vulcanised rubber cup sole. Light enough to wear barefoot.",
+      "width": 1884,
+      "height": 758,
+      "sizes": [
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "12"
+      ],
+      "active": true,
+      "sortOrder": 5,
+      "createdAt": "2026-12-07T22:32:57.294Z",
+      "updatedAt": "2026-12-07T22:32:57.294Z",
+      "sections": [
+        "zapatillas"
+      ],
+      "images": [
+        "/media/canvas-low.png"
+      ]
+    },
+    {
+      "id": "w8Zn6aKL_",
+      "slug": "volume-runner",
+      "name": "Volume Runner",
+      "category": "Zapatillas",
+      "colorway": "Coral / Cream / Rose",
+      "price": 120,
+      "image": "/media/volume-runner.png",
+      "blurb": "A chunky runner in coral mesh and cream leather with a rose volume midsole. All-day cushioning with a nineties silhouette.",
+      "width": 1668,
+      "height": 797,
+      "sizes": [
+        "7",
+        "7.5",
+        "8",
+        "8.5",
+        "9",
+        "9.5",
+        "10",
+        "10.5",
+        "11",
+        "12"
+      ],
+      "active": true,
+      "sortOrder": 6,
+      "createdAt": "2026-12-07T22:32:57.294Z",
+      "updatedAt": "2026-12-07T22:32:57.294Z",
+      "sections": [
+        "zapatillas"
+      ],
+      "images": [
+        "/media/volume-runner.png"
+      ]
+    },
+    {
+      "id": "p_d70e7bc6d9",
+      "name": "Nike Tech Fleece × T90 Chelsea FC Hoodie",
+      "slug": "nike-tech-fleece-t90-chelsea-fc-hoodie",
+      "price": 155,
+      "category": "Prendas",
+      "colorway": "Black / White",
+      "blurb": "Full-zip Tech Fleece con detalles Total 90 y el escudo del Chelsea bordado. Capucha doble, bolsillos con cierre y calce amplio.",
+      "image": "/media/chelsea-tech-fleece.webp",
+      "width": 1725,
+      "height": 1653,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "active": true,
+      "sortOrder": 7,
+      "createdAt": "2026-12-07T23:25:55.698Z",
+      "updatedAt": "2026-12-08T04:42:37.843Z",
+      "sections": [
+        "tech",
+        "hoodies"
+      ],
+      "images": [
+        "/media/chelsea-tech-fleece.webp",
+        "/media/nike-tech-fleece-t90-chelsea-fc-hoodie-402f0d1a.jpg"
+      ]
+    }
+  ]
+}
