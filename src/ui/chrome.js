@@ -2,7 +2,7 @@ import { h } from '../lib/dom.js';
 import { brandMark } from './brand.js';
 
 /**
- * Top bar: wordmark, interface-sound toggle, bag.
+ * Top bar: wordmark, sections, bag.
  * @param {{
  *   wordmark: string,
  *   sections?: Array<{{ id: string, label: string }}>,
@@ -10,17 +10,9 @@ import { brandMark } from './brand.js';
  *   onSection?: (id: string|null) => void,
  *   onHome: () => void,
  *   onBag: () => void,
- *   onToggleFx: () => void,
  * }} config
  */
-export function createHeader({ wordmark, sections = [], activeSection = null, onSection, onHome, onBag, onToggleFx }) {
-  const fxButton = h(
-    'button',
-    { class: 'sm-hd-btn', type: 'button', 'data-sound': '1', 'aria-pressed': 'true' },
-    'FX sí',
-  );
-  fxButton.addEventListener('click', onToggleFx);
-
+export function createHeader({ wordmark, sections = [], activeSection = null, onSection, onHome, onBag }) {
   // Carrito: icono + contador de unidades (sin texto, se entiende solo).
   const bagCount = h('span', { class: 'sm-bag-count', hidden: true }, '0');
   const bagIcon = h('span', { class: 'sm-bag-icon', 'aria-hidden': 'true' });
@@ -82,7 +74,7 @@ export function createHeader({ wordmark, sections = [], activeSection = null, on
       'header',
       { class: 'sm-header', 'data-ui': '1' },
       logo,
-      h('div', { class: 'sm-header-actions' }, fxButton, bagButton),
+      h('div', { class: 'sm-header-actions' }, bagButton),
     ),
     sectionNav,
   );
@@ -104,13 +96,6 @@ export function createHeader({ wordmark, sections = [], activeSection = null, on
         total === 0 ? 'Abrir el carrito, vacío' : `Abrir el carrito, ${total} ${total === 1 ? 'producto' : 'productos'}`,
       );
       bagButton.classList.toggle('is-empty', total === 0);
-    },
-    /** @param {boolean} enabled */
-    setFx(enabled) {
-      fxButton.textContent = enabled ? 'FX sí' : 'FX no';
-      fxButton.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-      fxButton.setAttribute('aria-label', enabled ? 'Apagar los sonidos' : 'Prender los sonidos');
-      fxButton.classList.toggle('is-off', !enabled);
     },
   };
 }

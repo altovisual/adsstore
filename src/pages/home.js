@@ -74,9 +74,7 @@ export function renderHome(root, { slug = null, section = null, router, products
       onSection: (id) => router.navigate(id ? `/${id}` : '/'),
       onHome: () => router.navigate('/'),
       onBag: () => emptyBag?.open(),
-      onToggleFx: () => {},
     });
-    emptyHeader.setFx(app.fx);
     const emptyBag = createBag({
       root: sm,
       usdArsRate,
@@ -134,13 +132,7 @@ export function renderHome(root, { slug = null, section = null, router, products
       app.play('click');
       bag?.open();
     },
-    onToggleFx: () => {
-      const enabled = app.toggleFx();
-      header.setFx(enabled);
-      if (enabled) app.play('click');
-    },
   });
-  header.setFx(app.fx);
   // El header va al DOM antes de medir: un elemento suelto mide 0 de alto.
   sm.append(header.el);
 

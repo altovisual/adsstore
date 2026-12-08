@@ -245,25 +245,3 @@ export const orders = {
     return readOrders();
   },
 };
-
-/* ------------------------------ preferences ----------------------------- */
-
-export const prefs = {
-  /** @returns {boolean} */
-  readFx() {
-    try {
-      return localStorage.getItem(shop.fxStorageKey) !== 'off';
-    } catch {
-      return true;
-    }
-  },
-
-  /** @param {boolean} enabled */
-  writeFx(enabled) {
-    try {
-      localStorage.setItem(shop.fxStorageKey, enabled ? 'on' : 'off');
-    } catch {
-      /* ignore */
-    }
-  },
-};
