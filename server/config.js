@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
 /**
  * Configuración: todo sale del entorno (o de un `.env` local).
@@ -74,6 +74,15 @@ export function loadConfig(env = process.env, { envFile = '.env' } = {}) {
   const rate = Number(value('USD_ARS_RATE'));
   const usdArsRate = Number.isFinite(rate) && rate > 0 ? rate : Number(DEFAULTS.USD_ARS_RATE);
 
+  // DATA_DIR permite mover los archivos de datos a un disco escribible
+  // (por ejemplo /tmp en Vercel). Sin ORDERS_FILE/CATALOG_FILE explícitos,
+  // los archivos cuelgan de ahí.
+  // En Vercel el proyecto es de solo lectura: /tmp es lo único escribible.
+  const dataDir =
+    String(value('DATA_DIR') || (process.env.VERCEL ? '/tmp/andresstore' : 'data')).trim() || 'data';
+  const ordersFile = String(value('ORDERS_FILE') || '').trim() || join(dataDir, 'orders.json');
+  const catalogFile = String(value('CATALOG_FILE') || '').trim() || join(dataDir, 'catalog.json');
+
   const adminPassword = String(value('ADMIN_PASSWORD') || '').trim();
   const sessionSecret = String(value('SESSION_SECRET') || '').trim();
 
@@ -113,8 +122,9 @@ export function loadConfig(env = process.env, { envFile = '.env' } = {}) {
     publicUrl,
     usdArsRate,
     currency: 'ARS',
-    ordersFile: resolve(String(value('ORDERS_FILE'))),
-    catalogFile: resolve(String(value('CATALOG_FILE'))),
+    ordersFile: resolve(ordersFile),
+    catalogFile: resolve(catalogFile),
+    dataDir: resolve(dataDir),
     publicDir: resolve('public'),
     mediaDir: resolve('public/media'),
     admin: {
