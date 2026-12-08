@@ -827,6 +827,36 @@ export function renderAdmin(root, { router }) {
     // Galería: hasta 4 imágenes; la primera es la portada del muro.
     const galleryEl = h('div', { class: 'ad-gallery' });
     const galleryError = h('span', { class: 'ad-hint' });
+    // Chequeo de la última imagen subida: tamaño mínimo, peso y tratamiento.
+    const uploadCheck = h('span', { class: 'ad-hint ad-check' });
+
+    /**
+     * Diagnóstico de una imagen recién subida: si se va a ver borrosa, si pesa
+     * demasiado y cómo la va a tratar el muro (alta = se agranda 1,7x).
+     * @param {{ width: number, height: number, bytes: number }} info
+     */
+    function imageCheck({ width, height, bytes }) {
+      const notes = [];
+      let warn = false;
+      const shortSide = Math.min(width || 0, height || 0);
+      if (shortSide > 0 && shortSide < 1000) {
+        notes.push(`lado corto de ${shortSide} px: se va a ver borrosa en el visor`);
+        warn = true;
+      }
+      if (bytes > 500 * 1024) {
+        notes.push(`pesa ${(bytes / 1024 / 1024).toFixed(1)} MB: conviene comprimirla a WebP`);
+        warn = true;
+      }
+      if (width > 0 && height > 0) {
+        const aspect = width / height;
+        notes.push(
+          aspect < 1.45
+            ? `aspecto ${aspect.toFixed(2)} → pieza alta (se agranda 1,7×)`
+            : `aspecto ${aspect.toFixed(2)} → pieza ancha (sin agrandar)`,
+        );
+      }
+      return { warn, text: notes.join(' · ') };
+    }
 
     const renderGallery = () => {
       const slots = draft.images.map((source, index) =>
@@ -943,6 +973,13 @@ export function renderAdmin(root, { router }) {
           draft.width = uploaded.width;
           draft.height = uploaded.height;
         }
+        const check = imageCheck({
+          width: uploaded.width,
+          height: uploaded.height,
+          bytes: file.size,
+        });
+        uploadCheck.textContent = check.text;
+        uploadCheck.classList.toggle('is-warn', check.warn);
         renderGallery();
         error.hidden = true;
       } catch (failure) {
@@ -985,7 +1022,7 @@ export function renderAdmin(root, { router }) {
         field('Descripción', blurbInput),
         field(
           'Imágenes (hasta 4, la primera es la portada)',
-          h('div', { class: 'ad-image' }, fileInput, galleryEl, galleryError, imageInput),
+          h('div', { class: 'ad-image' }, fileInput, galleryEl, galleryError, uploadCheck, imageInput),
         ),
         h('label', { class: 'ad-check' }, activeInput, h('span', {}, 'Visible en el muro')),
       ),

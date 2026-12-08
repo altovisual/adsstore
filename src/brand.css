@@ -1000,3 +1000,13 @@ body {
     cursor: pointer;
   }
 }
+
+/* Diagnóstico de imágenes en el editor: ámbar cuando hay que corregir algo. */
+.ad-check {
+  display: block;
+  line-height: 1.45;
+}
+
+.ad-check.is-warn {
+  color: #ffb020;
+}
