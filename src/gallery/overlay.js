@@ -49,12 +49,19 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
   );
   lightboxEl.hidden = true;
   lightboxClose.addEventListener('click', () => closeLightbox());
-  lightboxEl.addEventListener('click', (event) => {
-    if (event.target === lightboxEl || event.target === lightboxImg) closeLightbox();
+  // Se cierra con pointerdown, no con click: el toque que ABRE el visor ya emitió
+  // su pointerdown antes de que el elemento existiera, así que no puede cerrarlo
+  // en el mismo gesto (eso producía el parpadeo de "abre y se cierra").
+  lightboxEl.addEventListener('pointerdown', (event) => {
+    if (Date.now() - lightboxOpenedAt < 300) return;
+    if (event.target === lightboxEl) closeLightbox();
   });
 
   // Capa táctil sobre la foto: recibe el tap y el arrastre en cualquier
   // dispositivo. Con data-ui el muro la ignora y no cierra la ficha.
+  /** Momento en que se abrió el visor, para ignorar el gesto que lo abrió. */
+  let lightboxOpenedAt = 0;
+
   const hitEl = h('div', {
     class: 'sm-zoom-hit',
     'data-ui': '1',
@@ -217,6 +224,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     lightboxImg.src = gallery[imageIndex.get(record.productIndex) ?? 0] ?? product.image;
     lightboxImg.alt = product.name;
     lensHide();
+    lightboxOpenedAt = Date.now();
     lightboxEl.hidden = false;
     requestAnimationFrame(() => lightboxEl.classList.add('is-on'));
   }
