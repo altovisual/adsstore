@@ -1198,3 +1198,94 @@ body {
   color: rgba(255, 255, 255, 0.35);
   pointer-events: none;
 }
+
+/* ==========================================================================
+   Ficha en mobile: nombre y precio arriba de la foto (estilo tienda grande)
+   ========================================================================= */
+
+.sm-detail-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 132px;
+  z-index: 9;
+  display: grid;
+  gap: 4px;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+.sm-detail-info[hidden] {
+  display: none;
+}
+
+.sm-detail-info-name {
+  font: 700 19px/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sm-detail-info-colorway {
+  font: 400 12px/1.3 var(--font-body);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.sm-detail-info-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 600 17px/1.2 var(--font-body);
+  color: #fff;
+}
+
+.sm-detail-info-ars {
+  font: 400 11px/1 var(--font-mono);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* En la hoja inferior el nombre ya está arriba: se evita repetirlo. */
+.sm.is-narrow .sm-panel-head {
+  display: none;
+}
+
+/* La hoja arranca directo en los talles, con más aire. */
+.sm.is-narrow .sm-panel {
+  gap: 14px;
+  padding-top: 20px;
+}
+
+/* El CTA queda fijo al pie de la hoja, siempre alcanzable con el pulgar. */
+.sm.is-narrow .sm-panel-add {
+  position: sticky;
+  bottom: 0;
+}
+
+/* El contador comparte la fila con las flechas y la X: deja libre la franja
+   donde ahora va el nombre del producto. */
+@media (max-width: 759.98px) {
+  .sm.is-narrow.is-detail .sm-detail-count {
+    top: calc(var(--header-h) + 18px);
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+
+  /* Un velo detrás del bloque de nombre y precio para que se lea sobre la foto. */
+  .sm-detail-info {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.28) 70%, rgba(0, 0, 0, 0) 100%);
+  }
+}
+
+/* En mobile el contador muestra sólo la posición: la categoría se corta con las
+   flechas. */
+@media (max-width: 759.98px) {
+  .sm.is-narrow .sm-detail-count-cat {
+    display: none;
+  }
+}
