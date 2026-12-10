@@ -68,6 +68,7 @@ export function buildApp() {
   // En hostings sin disco propio (Vercel) los datos viven en /tmp.
   try {
     mkdirSync(config.dataDir, { recursive: true });
+    mkdirSync(config.mediaDir, { recursive: true });
   } catch {
     // Si el disco es de solo lectura seguimos: el catálogo se siembra en memoria.
   }
@@ -107,6 +108,15 @@ export function buildApp() {
         if (candidate !== root && !candidate.startsWith(root)) {
           response.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('Prohibido');
           return;
+        }
+      }
+
+      // Las fotos subidas desde el panel viven en el disco de datos (volumen),
+      // fuera de public/. Se buscan antes que las originales del repo.
+      if (pathname.startsWith('/media/')) {
+        const name = pathname.slice('/media/'.length);
+        if (name && !name.includes('/') && !name.includes('..')) {
+          candidates.unshift(resolve(join(config.mediaDir, name)));
         }
       }
 

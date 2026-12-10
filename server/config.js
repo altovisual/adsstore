@@ -126,7 +126,11 @@ export function loadConfig(env = process.env, { envFile = '.env' } = {}) {
     catalogFile: resolve(catalogFile),
     dataDir: resolve(dataDir),
     publicDir: resolve('public'),
-    mediaDir: resolve('public/media'),
+    // Las subidas del panel van al disco de datos (volumen), no a public/: si no,
+    // un redeploy borra las fotos y el catálogo queda apuntando a archivos que ya
+    // no existen. Las imágenes originales del repo siguen viviendo en public/media.
+    mediaDir: resolve(String(value('MEDIA_DIR') || '').trim() || join(dataDir, 'media')),
+    seedMediaDir: resolve('public/media'),
     admin: {
       password: adminPassword,
       secret: sessionSecret,

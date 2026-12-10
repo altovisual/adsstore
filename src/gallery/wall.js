@@ -231,6 +231,12 @@ export class Wall {
           draggable: 'false',
           decoding: 'async',
         });
+        // Si la foto no existe (por ejemplo, un archivo que se perdió en un
+        // redeploy), la tarjeta avisa en vez de mostrar el icono roto y el alt.
+        img.addEventListener('error', () => {
+          img.classList.add('is-missing');
+          img.alt = '';
+        });
 
         // Una prenda casi cuadrada o vertical ocupa menos ancho que una zapatilla en
         // la misma celda; se marca para agrandarla desde la repisa y que pese igual.

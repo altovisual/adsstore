@@ -1181,3 +1181,20 @@ body {
     animation: none;
   }
 }
+
+/* Foto faltante: en lugar del icono roto, un marcador discreto con el nombre. */
+.sm-cell-media img.is-missing {
+  opacity: 0;
+}
+
+.sm-cell-media:has(img.is-missing)::after {
+  content: "Foto no disponible";
+  position: absolute;
+  inset: auto 0 18%;
+  text-align: center;
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
