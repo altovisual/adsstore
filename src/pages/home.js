@@ -8,8 +8,10 @@ import { Wall } from '../gallery/wall.js';
 import { createOverlay } from '../gallery/overlay.js';
 import { createFooter, createHeader, createToast, createCursor } from '../ui/chrome.js';
 import { createBag } from '../ui/bag.js';
+import { createHero } from '../ui/hero.js';
 
 const BG_IMAGE = '/media/hero-crew.jpg';
+const HERO_IMAGE = '/media/hero-hoodies.jpg';
 const BG_DIM = 0.3;
 const ACCENT = '#DB1E26';
 
@@ -291,6 +293,22 @@ export function renderHome(root, { slug = null, section = null, router, products
 
   footer.setNarrow(wall.layout?.narrow ?? false);
   footer.setPlaying(playing);
+
+  // Hero de portada: sólo en el inicio y una vez por sesión. El muro ya está
+  // detrás, así que al tocar "Explorar productos" el hero se retira y el muro
+  // queda a la vista sin cambiar de página.
+  let hero = null;
+  if (!slug && !section && !app.heroSeen) {
+    hero = createHero({
+      image: HERO_IMAGE,
+      onExplore: () => {
+        app.heroSeen = true;
+        app.play('click');
+      },
+    });
+    sm.append(hero.el);
+    sm.classList.add('is-hero');
+  }
 
   if (slug) {
     const index = visible.findIndex((product) => product.slug === slug);

@@ -7,4 +7,7 @@
 export const app = {
   /** @param {'hover'|'open'|'click'|'add'} _kind */
   play(_kind) {},
+
+  /** El hero de portada se vio en esta sesión: no se repite al volver al inicio. */
+  heroSeen: false,
 };
