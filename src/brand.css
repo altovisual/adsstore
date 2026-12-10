@@ -1820,20 +1820,20 @@ body {
 }
 
 /* Header fijo sobre el hero. */
+/* La portada usa exactamente la misma fila que el muro: el header aporta su
+   propio aire (padding) y el topbar solo lo posiciona. */
 .sm-landing .sm-topbar {
   position: absolute;
   inset: 0 0 auto 0;
   z-index: 30;
   display: flex;
-  align-items: center;
-  padding: calc(env(safe-area-inset-top, 0px) + clamp(14px, 2.4vh, 30px)) var(--pad-x) 0;
+  align-items: flex-start;
   pointer-events: none;
 }
 
-/* El header no vuelve a sumar su propio padding en la portada. */
 .sm-landing .sm-topbar .sm-header {
   width: 100%;
-  padding: 0;
+  min-height: 0;
 }
 
 .sm-landing .sm-topbar .sm-header {
