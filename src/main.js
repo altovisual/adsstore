@@ -17,6 +17,14 @@ const root = /** @type {HTMLElement} */ (document.getElementById('root'));
 /** @type {{ kind: string, api: { destroy: () => void }, sync?: (slug: string|null) => void }|null} */
 let mounted = null;
 let renderToken = 0;
+
+/** Desmonta la página actual antes de montar la siguiente. */
+function unmount() {
+  if (!mounted) return;
+  mounted.api?.destroy?.();
+  mounted = null;
+}
+
 async function render() {
   const token = ++renderToken;
   const route = parseRoute(location.pathname);
