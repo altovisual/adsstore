@@ -1490,7 +1490,7 @@ body {
 
 .sm-featured-wall {
   position: relative;
-  height: clamp(300px, 40vh, 500px);
+  height: clamp(280px, 34vh, 420px);
   overflow: hidden;
   border-radius: 0;
   border: 0;
@@ -1965,6 +1965,17 @@ body {
 .sm-featured-wall {
   mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%);
+}
+
+/* En destacados la prenda se ve completa: sin el zoom 1.7x que recorta las
+   capuchas contra el borde superior del muro. */
+.sm-featured-wall .sm-cell-media.is-tall img,
+.sm-featured-wall .sm-cell.is-hover .sm-cell-media.is-tall img {
+  transform: none;
+}
+
+.sm-featured-wall .sm-cell-media {
+  overflow: visible;
 }
 
 /* El nombre ocupa siempre dos líneas: el precio y el ARS quedan alineados. */

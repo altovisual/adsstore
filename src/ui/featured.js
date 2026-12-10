@@ -62,7 +62,7 @@ export function createFeatured({ products, usdArsRate = 0, accent = '#DB1E26', o
         autoplay: true,
         autoSpeed: 22,
         accent,
-        chromeTop: 0,
+        chromeTop: 10,
         usdArsRate,
         compact: true,
         cellRatio: 1.15,
