@@ -17,6 +17,8 @@
   --font-display: 'Chakra Petch', 'Inter Tight', Inter, -apple-system, Helvetica, Arial, sans-serif;
   --font-body: 'Inter', 'Inter Tight', -apple-system, Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Padding lateral global: el mismo en portada, muro, secciones y footer. */
+  --pad-x: clamp(20px, 5vw, 48px);
 }
 
 html,

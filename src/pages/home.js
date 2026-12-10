@@ -341,8 +341,9 @@ export function renderHome(root, { slug = null, section = null, router, products
   // En la ficha (/p/<slug>) el footer no tiene sentido: estorba al overlay.
   if (!slug) root.append(siteFooter);
 
+  // El muro no repite destacados ni preguntas: viven en la portada.
   let featured = null;
-  if (!slug && !section) {
+  if (false) {
     const newest = [...products]
       .sort((a, b) => Date.parse(b.createdAt ?? 0) - Date.parse(a.createdAt ?? 0))
       .slice(0, 5);
