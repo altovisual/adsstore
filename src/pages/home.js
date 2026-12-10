@@ -146,7 +146,9 @@ export function renderHome(root, { slug = null, section = null, router, products
 
   const header = createHeader({
     wordmark: shop.wordmark,
-    sections: [],
+    // Las chips de categorías son la navegación del muro: se ocultan en el
+    // inicio y aparecen en las secciones.
+    sections: section ? SECTIONS : [],
     activeSection: section,
     onSection: (id) => router.navigate(id ? `/${id}` : '/'),
     onHome: () => {

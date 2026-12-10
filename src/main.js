@@ -104,6 +104,9 @@ async function render() {
       usdArsRate: config.usdArsRate,
     });
     mounted = { kind: 'home', api, section: route.section ?? null, sync: api.syncFromUrl };
+    // Al cambiar de sección la página arranca arriba; abrir una ficha no mueve
+    // el scroll.
+    if (!route.slug) window.scrollTo(0, 0);
     if (!route.section) document.title = `${shop.wordmark} — Zapatillas y streetwear`;
     trackEvent('view:home');
     return;

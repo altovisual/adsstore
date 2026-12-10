@@ -1526,6 +1526,15 @@ body {
   inset: 0;
 }
 
+/* Igual que el muro del inicio: el scroll vertical lo maneja la página y los
+   gestos horizontales/taps los recibe el muro. Sin esto, en touch el navegador
+   se queda con el toque y la prenda no abre. */
+.sm-featured-wall,
+.sm-featured-gallery {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* El muro necesita que las tarjetas no queden pegadas al borde. */
 .sm-featured-wall .sm-track {
   height: 100%;
