@@ -17,59 +17,6 @@ const root = /** @type {HTMLElement} */ (document.getElementById('root'));
 /** @type {{ kind: string, api: { destroy: () => void }, sync?: (slug: string|null) => void }|null} */
 let mounted = null;
 let renderToken = 0;
-
-function unmount() {
-  if (!mounted) return;
-  mounted.api.destroy();
-  mounted = null;
-}
-
-function renderNotFound() {
-  unmount();
-  const page = h(
-    'div',
-    { class: 'co co--empty' },
-    h(
-      'header',
-      { class: 'co-top' },
-      h('a', { class: 'sm-logo', href: '/' }, brandMark({ height: 22 })),
-      h('a', { class: 'co-back', href: '/' }, '← Volver al muro'),
-    ),
-    h(
-      'div',
-      { class: 'co-empty' },
-      h('span', { class: 'co-empty-title' }, 'No hay nada en esta repisa.'),
-      h('p', { class: 'co-empty-body' }, 'Esa página no existe. Volvé al muro para ver el catálogo.'),
-      h('a', { class: 'sm-btn', href: '/' }, 'Volver al muro'),
-    ),
-  );
-  root.replaceChildren(page);
-  mounted = { kind: 'notfound', api: { destroy: () => root.replaceChildren() } };
-}
-
-function renderCatalogError(message) {
-  unmount();
-  root.replaceChildren(
-    h(
-      'div',
-      { class: 'co co--empty' },
-      h(
-        'header',
-        { class: 'co-top' },
-        h('a', { class: 'sm-logo', href: '/' }, brandMark({ height: 22 })),
-      ),
-      h(
-        'div',
-        { class: 'co-empty' },
-        h('span', { class: 'co-empty-title' }, 'La tienda no está disponible.'),
-        h('p', { class: 'co-empty-body' }, message),
-        h('button', { class: 'sm-btn', type: 'button', onclick: () => location.reload() }, 'Reintentar'),
-      ),
-    ),
-  );
-  mounted = { kind: 'error', api: { destroy: () => root.replaceChildren() } };
-}
-
 async function render() {
   const token = ++renderToken;
   const route = parseRoute(location.pathname);
@@ -92,7 +39,10 @@ async function render() {
     cart.reconcile(products);
     const api = renderLanding(root, { router, products, usdArsRate: config.usdArsRate });
     mounted = { kind: 'landing', api };
+    // El muro aparcado cambia el alto de la pagina: se vuelve arriba en el
+    // siguiente frame, cuando el layout de la portada ya esta calculado.
     window.scrollTo(0, 0);
+    requestAnimationFrame(() => window.scrollTo(0, 0));
     return;
   }
 

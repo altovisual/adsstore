@@ -119,11 +119,16 @@ export function renderLanding(root, { router, products, usdArsRate = 0 }) {
 
   return {
     syncFromUrl() {},
-    destroy() {
+    /** Suelta listeners y overlays sin tocar el resto del root. */
+    cleanup() {
       bag.destroy();
       featured.destroy();
       siteFooter.remove?.();
       toast.hide();
+    },
+
+    destroy() {
+      this.cleanup();
       root.replaceChildren();
     },
   };

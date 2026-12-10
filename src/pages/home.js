@@ -396,6 +396,24 @@ export function renderHome(root, { slug = null, section = null, router, products
       updateTitle(null);
     },
 
+    /** Aparca la pagina sin destruirla (para volver sin reconstruir el muro). */
+    park() {
+      if (overlay.isOpen()) overlay.close();
+      wall.setPlaying(false);
+      stage.hidden = true;
+    },
+
+    /** Reactiva una pagina aparcada. */
+    resume() {
+      stage.hidden = false;
+      wall.setPlaying(true);
+      wall.measure();
+      window.scrollTo(0, 0);
+    },
+
+    /** Elemento raiz de la pagina, para poder ocultarlo. */
+    el: stage,
+
     destroy() {
       window.removeEventListener('keydown', onKeyDown);
       unsubscribe();
