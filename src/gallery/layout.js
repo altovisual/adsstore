@@ -11,9 +11,20 @@ import { clamp } from '../lib/dom.js';
 /** @typedef {ReturnType<typeof computeLayout>} Layout */
 
 /**
- * @param {{ width: number, height: number, count: number, visible: number, rowCount: 1|2, autoplay: boolean, chromeTop?: number, tall?: boolean }} input
+ * @param {{ width: number, height: number, count: number, visible: number, rowCount: 1|2, autoplay: boolean, chromeTop?: number, tall?: boolean, compact?: boolean, cellRatio?: number }} input
  */
-export function computeLayout({ width, height, count, visible, rowCount, autoplay, chromeTop = 0, tall = false }) {
+export function computeLayout({
+  width,
+  height,
+  count,
+  visible,
+  rowCount,
+  autoplay,
+  chromeTop = 0,
+  tall = false,
+  compact = false,
+  cellRatio = 0.78,
+}) {
   const narrow = width < 760;
   const rows = rowCount === 1 ? 1 : 2;
   const visibleCols = narrow ? 2 : width < 1100 ? Math.min(3, Math.max(1, visible)) : Math.max(1, visible);
@@ -28,17 +39,20 @@ export function computeLayout({ width, height, count, visible, rowCount, autopla
 
   const padX = narrow ? 16 : 48;
   const colW = (width - padX * 2) / shownCols;
-  const headerH = narrow ? 70 : 88;
-  const footerH = narrow ? 70 : 84;
+  // `compact` es para muros embebidos en una sección (destacados): no hay
+  // header ni footer propios, así que no hay que reservarles alto.
+  const headerH = compact ? 0 : narrow ? 70 : 88;
+  const footerH = compact ? 0 : narrow ? 70 : 84;
+  const cellCap = colW * cellRatio;
   // `chromeTop` reserva la barra de secciones (u otra franja fija) para que las
   // tarjetas no arranquen debajo de ella.
   const topInset = headerH + chromeTop;
   // Una prenda (imagen casi cuadrada) se escala desde la repisa y se desborda
   // hacia arriba; con dos filas eso la mete sobre los textos de la fila anterior.
   // Cuando hay prendas se agrega aire entre filas para que no se pisen.
-  const baseCellH = Math.min((height - topInset - footerH) / rows, colW * 0.78);
+  const baseCellH = Math.min((height - topInset - footerH) / rows, cellCap);
   const rowGap = tall && rows > 1 ? Math.round(baseCellH * 0.2) : 0;
-  const cellH = Math.min((height - topInset - footerH - rowGap * (rows - 1)) / rows, colW * 0.78);
+  const cellH = Math.min((height - topInset - footerH - rowGap * (rows - 1)) / rows, cellCap);
   const gridTop =
     topInset + Math.max(0, (height - topInset - footerH - cellH * rows - rowGap * (rows - 1)) / 2);
 

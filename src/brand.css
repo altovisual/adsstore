@@ -1488,11 +1488,27 @@ body {
 
 .sm-featured-wall {
   position: relative;
-  height: clamp(320px, 54vh, 620px);
+  height: clamp(300px, 48vh, 560px);
   overflow: hidden;
   border-radius: 0;
   border: 0;
   background: transparent;
+}
+
+@media (max-width: 759.98px) {
+  /* Ajustado al alto real de una fila: sin franjas vacías. */
+  .sm-featured-wall {
+    height: clamp(230px, 32vh, 330px);
+  }
+}
+
+/* El nombre del producto puede ocupar dos líneas en esta sección. */
+.sm-featured-wall .sm-cell-name {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Nada de recuadro azul al arrastrar o tocar las prendas. */

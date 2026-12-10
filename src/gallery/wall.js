@@ -55,6 +55,9 @@ export class Wall {
     this.entered = false;
     this.raf = 0;
 
+    /** Evita abrir dos veces cuando llegan pointerup y click. */
+    this.lastOpenAt = 0;
+
     this.state = {
       x: 0,
       target: 0,
@@ -165,6 +168,8 @@ export class Wall {
       rowCount: this.options.rowCount,
       autoplay: this.options.autoplay,
       chromeTop: this.options.chromeTop ?? 0,
+      compact: !!this.options.compact,
+      cellRatio: this.options.cellRatio ?? 0.78,
       tall: this.products.some((product) => {
         const aspect = product.width > 0 && product.height > 0 ? product.width / product.height : 1.8;
         return aspect < 1.45;
@@ -262,6 +267,13 @@ export class Wall {
             type: 'button',
             dataset: { shoe: String(cell), row: String(row) },
             'aria-label': `View ${product.name}, ${money(product.price)}`,
+            // Respaldo para touch: algunos navegadores reciclan el pointerup
+            // como scroll y la prenda no abría.
+            onclick: () => {
+              if (Date.now() - this.lastOpenAt < 350) return;
+              this.lastOpenAt = Date.now();
+              this.onOpen(cell);
+            },
             onpointerenter: () => this.handleHover(cell, true),
             onpointerleave: () => this.handleHover(cell, false),
             onfocus: () => {
@@ -571,7 +583,10 @@ export class Wall {
     }
     if (state.moved < 6) {
       state.target = this.layout.loop ? state.x : clamp(state.x, 0, this.layout.maxScroll);
-      if (state.downShoe >= 0) this.onOpen(state.downShoe);
+      if (state.downShoe >= 0) {
+        this.lastOpenAt = Date.now();
+        this.onOpen(state.downShoe);
+      }
       this.kick();
     } else {
       this.snap(state.x + state.v * 0.22);

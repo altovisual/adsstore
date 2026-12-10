@@ -43,23 +43,33 @@ export function createFeatured({ products, usdArsRate = 0, accent = '#DB1E26', o
   let wall = null;
 
   if (products.length > 0) {
+    // El anillo necesita varias columnas para girar sin tope: se repite la
+    // selección hasta tener al menos 10 celdas (las repeticiones quedan lejos
+    // entre sí, nunca en la misma pantalla).
+    const ring = [];
+    while (ring.length < 10 && ring.length < products.length * 3) {
+      ring.push(...products);
+    }
+
     wall = new Wall({
       root: wallHost,
       gallery,
       cursor: null,
-      products,
+      products: ring,
       options: {
-        visible: Math.min(4, Math.max(2, products.length)),
+        visible: 4,
         rowCount: 1,
         autoplay: true,
-        autoSpeed: 26,
+        autoSpeed: 22,
         accent,
         chromeTop: 0,
         usdArsRate,
+        compact: true,
+        cellRatio: 1.15,
       },
       onOpen: (cell) => {
         const record = wall?.cellRecord(cell);
-        const product = record ? products[record.productIndex] : null;
+        const product = record ? ring[record.productIndex] : null;
         if (product) onOpen(product.slug);
       },
       onHover: () => {},
