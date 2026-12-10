@@ -338,9 +338,9 @@ export function renderHome(root, { slug = null, section = null, router, products
       router.navigate(url);
     },
   });
-  // El footer va siempre: al abrir una ficha la página de abajo tiene que ser
-  // la misma que /todos, así cerrar el producto no cambia de página.
-  root.append(siteFooter);
+  // En la ficha el footer no va: la página queda del alto de la pantalla y no
+  // aparece nada al hacer scroll. Al cerrar se vuelve a /todos, que sí lo tiene.
+  if (!slug) root.append(siteFooter);
 
   // El muro no repite destacados ni preguntas: viven en la portada.
   let featured = null;
