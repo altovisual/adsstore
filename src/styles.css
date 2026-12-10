@@ -436,7 +436,9 @@ p {
   top: 0;
   /* Alto del contenido + aire arriba (respetando el notch del teléfono). */
   height: auto;
-  min-height: var(--header-h);
+  /* Sin alto mínimo: la fila mide lo que mide su contenido, igual en todas
+     las páginas (el muro usa --header-h para su propia grilla). */
+  min-height: 0;
   padding: calc(env(safe-area-inset-top, 0px) + clamp(16px, 2.4vh, 28px)) var(--pad-x) 0;
   box-sizing: border-box;
   align-items: center;

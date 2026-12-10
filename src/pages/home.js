@@ -178,7 +178,7 @@ export function renderHome(root, { slug = null, section = null, router, products
   // La barra de secciones ocupa una franja fija arriba: el muro reserva ese alto
   // para que las tarjetas no se le metan debajo.
   const navHeight = header.el.querySelector('.sm-sections')?.offsetHeight ?? 0;
-  const chromeTop = navHeight > 0 ? navHeight + 12 : 0;
+  const chromeTop = navHeight > 0 ? navHeight + 20 : 0;
   sm.style.setProperty('--sections-h', `${chromeTop}px`);
 
   const wall = new Wall({
@@ -338,7 +338,8 @@ export function renderHome(root, { slug = null, section = null, router, products
       router.navigate(url);
     },
   });
-  root.append(siteFooter);
+  // En la ficha (/p/<slug>) el footer no tiene sentido: estorba al overlay.
+  if (!slug) root.append(siteFooter);
 
   let featured = null;
   if (!slug && !section) {
