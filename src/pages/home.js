@@ -160,6 +160,10 @@ export function renderHome(root, { slug = null, section = null, router, products
         router.navigate('/');
         return;
       }
+      if (hero?.isOpen()) {
+        hero.explore();
+        return;
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       wall.snap(0);
     },
@@ -364,6 +368,7 @@ export function renderHome(root, { slug = null, section = null, router, products
   }
 
   if (slug) {
+    hero?.explore();
     const index = visible.findIndex((product) => product.slug === slug);
     if (index >= 0) {
       requestAnimationFrame(() => overlay.openProduct(index, false));
@@ -374,6 +379,13 @@ export function renderHome(root, { slug = null, section = null, router, products
     /** @param {string|null} nextSlug */
     syncFromUrl(nextSlug) {
       if (nextSlug) {
+        // El hero vive por encima del overlay: si sigue abierto, la ficha se
+        // abre detrás y parece que "no pasa nada".
+        hero?.explore();
+        // El overlay está dentro del stage: si la página quedó scrolleada (por
+        // ejemplo en destacados) hay que volver arriba o la ficha abre fuera de
+        // la pantalla.
+        window.scrollTo(0, 0);
         const index = visible.findIndex((product) => product.slug === nextSlug);
         if (index >= 0) overlay.openProduct(index, false);
         return;

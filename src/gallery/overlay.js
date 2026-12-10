@@ -519,9 +519,10 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     placeImage(back, true);
 
     // Alto real de la hoja: el aviso de "agregado" se apoya justo arriba.
-    requestAnimationFrame(() => {
-      if (panel.isConnected) root.style.setProperty('--sheet-h', `${Math.round(panel.getBoundingClientRect().height)}px`);
-    });
+    const sheet = root.querySelector('.sm-panel');
+    if (sheet) {
+      root.style.setProperty('--sheet-h', `${Math.round(sheet.getBoundingClientRect().height)}px`);
+    }
 
     detailEl.replaceChildren();
     gallery.classList.remove('is-blurred');
