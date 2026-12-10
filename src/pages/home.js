@@ -330,10 +330,17 @@ export function renderHome(root, { slug = null, section = null, router, products
     sm.classList.add('is-hero');
   }
 
-  // Secciones que acompañan al hero. Sólo en el inicio (no en una categoría ni
-  // abriendo una ficha) para no alargar la página sin motivo.
+  // Destacados y preguntas viven en la portada; el footer va en todas las
+  // páginas, así que en el muro también aparece (debajo del stage).
+  const siteFooter = createSiteFooter({
+    onNavigate: (url) => {
+      if (url === '#') return;
+      router.navigate(url);
+    },
+  });
+  root.append(siteFooter);
+
   let featured = null;
-  let siteFooter = null;
   if (!slug && !section) {
     const newest = [...products]
       .sort((a, b) => Date.parse(b.createdAt ?? 0) - Date.parse(a.createdAt ?? 0))
@@ -353,17 +360,9 @@ export function renderHome(root, { slug = null, section = null, router, products
       },
     });
 
-    siteFooter = createSiteFooter({
-      onNavigate: (url) => {
-        if (url === '#') return;
-        router.navigate(url);
-      },
-    });
-
     root.append(
       featured.el,
       createFaq({ onContact: () => window.open(`https://wa.me/${FAQ_WHATSAPP}`, '_blank', 'noopener') }),
-      siteFooter,
     );
   }
 

@@ -1416,8 +1416,8 @@ body {
 
 .sm-section-head {
   display: grid;
-  gap: 8px;
-  margin-bottom: clamp(22px, 4vh, 40px);
+  gap: clamp(8px, 1.6vh, 14px);
+  margin-bottom: clamp(30px, 5.5vh, 56px);
 }
 
 .sm-section-head--row {
@@ -1826,7 +1826,14 @@ body {
   z-index: 30;
   display: flex;
   align-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + clamp(14px, 2.4vh, 30px)) var(--pad-x) 0;
   pointer-events: none;
+}
+
+/* El header no vuelve a sumar su propio padding en la portada. */
+.sm-landing .sm-topbar .sm-header {
+  width: 100%;
+  padding: 0;
 }
 
 .sm-landing .sm-topbar .sm-header {
@@ -1863,7 +1870,7 @@ body {
 
 .sm-landing-hero-copy {
   display: grid;
-  gap: 14px;
+  gap: clamp(16px, 2.4vh, 26px);
   width: min(760px, 100%);
   padding: 0 var(--pad-x) clamp(64px, 12vh, 140px);
 }
@@ -1888,7 +1895,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 10px;
+  margin-top: clamp(8px, 2vh, 20px);
 }
 
 .sm-landing-cta {

@@ -101,8 +101,10 @@ export class Wall {
     this.root.addEventListener('pointerdown', this.handlePointerDown);
     this.root.addEventListener('pointermove', this.handlePointerMove);
     this.root.addEventListener('pointerup', this.handlePointerUp);
-    this.root.addEventListener('pointercancel', this.handlePointerUp);
-    this.root.addEventListener('lostpointercapture', this.handlePointerUp);
+    // Cancelar (scroll del navegador) o perder la captura no es un toque
+    // intencional: sólo termina el arrastre, no abre la prenda.
+    this.root.addEventListener('pointercancel', this.handlePointerCancel);
+    this.root.addEventListener('lostpointercapture', this.handlePointerCancel);
     this.root.addEventListener('pointerleave', this.handlePointerLeave);
     this.root.addEventListener('wheel', this.handleWheel, { passive: false });
 
@@ -512,6 +514,7 @@ export class Wall {
     state.lastT = performance.now();
     state.moved = 0;
     state.v = 0;
+    state.pointerType = event.pointerType || 'mouse';
     state.idleUntil = performance.now() + 4000;
     const shoe = target.closest?.('[data-shoe]');
     state.downShoe = shoe ? Number(shoe.getAttribute('data-shoe')) : -1;
@@ -581,7 +584,10 @@ export class Wall {
       }
       state.pointerId = -1;
     }
-    if (state.moved < 6) {
+    // El dedo tiembla: con touch hace falta más recorrido para distinguir un
+    // toque intencional de un intento de scroll.
+    const tolerance = state.pointerType === 'touch' ? 14 : 6;
+    if (state.moved < tolerance) {
       state.target = this.layout.loop ? state.x : clamp(state.x, 0, this.layout.maxScroll);
       if (state.downShoe >= 0) {
         this.lastOpenAt = Date.now();
@@ -591,6 +597,10 @@ export class Wall {
     } else {
       this.snap(state.x + state.v * 0.22);
     }
+  };
+
+  handlePointerCancel = () => {
+    this.abortDrag();
   };
 
   /**

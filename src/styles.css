@@ -435,7 +435,10 @@ p {
   right: 0;
   top: 0;
   height: var(--header-h);
-  padding: 0 var(--pad-x);
+  /* Aire arriba: el logo y el carrito no quedan pegados al borde. */
+  padding: clamp(10px, 2vh, 22px) var(--pad-x) 0;
+  box-sizing: border-box;
+  align-items: flex-start;
   display: flex;
   align-items: center;
   justify-content: space-between;
