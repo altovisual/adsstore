@@ -9,6 +9,9 @@ import { createOverlay } from '../gallery/overlay.js';
 import { createFooter, createHeader, createToast, createCursor } from '../ui/chrome.js';
 import { createBag } from '../ui/bag.js';
 import { createHero } from '../ui/hero.js';
+import { createFeatured } from '../ui/featured.js';
+import { createFaq } from '../ui/faq.js';
+import { createSiteFooter } from '../ui/site-footer.js';
 
 const BG_IMAGE = '/media/hero-crew.jpg';
 const HERO_IMAGE = '/media/hero-hoodies.jpg';
@@ -309,6 +312,37 @@ export function renderHome(root, { slug = null, section = null, router, products
     sm.classList.add('is-hero');
   }
 
+  // Secciones que acompañan al hero. Sólo en el inicio (no en una categoría ni
+  // abriendo una ficha) para no alargar la página sin motivo.
+  let featured = null;
+  let siteFooter = null;
+  if (!slug && !section) {
+    const newest = [...products]
+      .sort((a, b) => Date.parse(b.createdAt ?? 0) - Date.parse(a.createdAt ?? 0))
+      .slice(0, 5);
+
+    featured = createFeatured({
+      products: newest,
+      usdArsRate,
+      accent: ACCENT,
+      onOpen: (productSlug) => router.navigate(`/p/${productSlug}`),
+      onSeeAll: () => router.navigate('/'),
+    });
+
+    siteFooter = createSiteFooter({
+      onNavigate: (url) => {
+        if (url === '#') return;
+        router.navigate(url);
+      },
+    });
+
+    root.append(
+      featured.el,
+      createFaq({ onContact: () => window.open('https://wa.me/5491100000000', '_blank', 'noopener') }),
+      siteFooter,
+    );
+  }
+
   if (slug) {
     const index = visible.findIndex((product) => product.slug === slug);
     if (index >= 0) {
@@ -335,6 +369,8 @@ export function renderHome(root, { slug = null, section = null, router, products
       bag.destroy();
       toast.hide();
       wall.destroy();
+      featured?.destroy();
+      siteFooter?.remove?.();
       root.replaceChildren();
     },
   };

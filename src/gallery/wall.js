@@ -627,6 +627,11 @@ export class Wall {
     if (this.suspended) return;
     const target = /** @type {HTMLElement} */ (event.target);
     if (target.closest?.('[data-scroll]')) return;
+
+    // La rueda vertical queda para la pagina (ahora tiene secciones debajo del
+    // hero); la horizontal y el trackpad siguen girando la orbita.
+    if (Math.abs(event.deltaY) >= Math.abs(event.deltaX)) return;
+
     event.preventDefault();
 
     const layout = this.layout;

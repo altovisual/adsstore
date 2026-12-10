@@ -105,7 +105,7 @@ export function createHeader({ wordmark, sections = [], activeSection = null, on
  * @param {{ autoplay: boolean, pieces: string, onTogglePlay: () => void }} config
  */
 export function createFooter({ autoplay, pieces, onTogglePlay }) {
-  const hint = h('span', { class: 'sm-kicker' }, 'Arrastrá o hacé scroll');
+  const hint = h('span', { class: 'sm-kicker' }, 'Arrastrá para girar la órbita');
   const playButton = autoplay
     ? h('button', { class: 'sm-btn sm-pill', type: 'button', 'aria-pressed': 'true' }, 'Pausar órbita')
     : null;
@@ -138,7 +138,7 @@ export function createFooter({ autoplay, pieces, onTogglePlay }) {
     },
     /** @param {boolean} narrow */
     setNarrow(narrow) {
-      hint.textContent = narrow ? 'Deslizá para explorar' : 'Arrastrá o hacé scroll';
+      hint.textContent = narrow ? 'Deslizá para girar' : 'Arrastrá para girar la órbita';
     },
   };
 }

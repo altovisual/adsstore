@@ -1403,3 +1403,356 @@ body {
   z-index: 9;
   background: rgba(11, 11, 13, 0.97);
 }
+/* ==========================================================================
+   Home: secciones después del hero (destacados, preguntas y footer)
+   ========================================================================= */
+
+.sm-section {
+  position: relative;
+  padding: clamp(56px, 9vh, 104px) var(--pad-x, 48px);
+  background: #070708;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sm-section-head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: clamp(22px, 4vh, 40px);
+}
+
+.sm-section-head--row {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+
+.sm-section-kicker {
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ads-accent);
+}
+
+.sm-section-title {
+  margin: 0;
+  font: 700 clamp(26px, 3.6vw, 44px) / 1.02 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.sm-section-link.is-plain {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: 600 11px/1 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.sm-section-link.is-plain:hover {
+  border-color: var(--ads-accent);
+  background: rgba(219, 30, 38, 0.12);
+}
+
+.sm-section-empty {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+  font: 400 14px/1.6 var(--font-body);
+}
+
+/* ------------------------------- destacados -------------------------------- */
+
+.sm-featured {
+  background: linear-gradient(180deg, #050506 0%, #0a0a0c 100%);
+}
+
+.sm-featured-wall {
+  position: relative;
+  height: clamp(300px, 46vh, 520px);
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: radial-gradient(120% 90% at 50% 0%, #101013 0%, #050506 70%);
+}
+
+.sm-featured-gallery {
+  position: absolute;
+  inset: 0;
+}
+
+/* El muro necesita que las tarjetas no queden pegadas al borde. */
+.sm-featured-wall .sm-track {
+  height: 100%;
+}
+
+.sm-featured-wall .sm-cell {
+  cursor: pointer;
+}
+
+/* ---------------------------------- FAQ ------------------------------------ */
+
+.sm-faq {
+  background: #0a0a0c;
+}
+
+.sm-faq-list {
+  display: grid;
+  gap: 0;
+  max-width: 880px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sm-faq-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sm-faq-q {
+  display: grid;
+  grid-template-columns: 40px 1fr 28px;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 4px;
+  cursor: pointer;
+  list-style: none;
+  color: #fff;
+  transition: color 0.2s;
+}
+
+.sm-faq-q::-webkit-details-marker {
+  display: none;
+}
+
+.sm-faq-q:hover {
+  color: var(--ads-accent);
+}
+
+.sm-faq-index {
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.sm-faq-text {
+  font: 600 clamp(14px, 1.5vw, 17px) / 1.35 var(--font-body);
+  letter-spacing: -0.01em;
+}
+
+.sm-faq-icon {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  justify-self: end;
+}
+
+.sm-faq-icon::before,
+.sm-faq-icon::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.sm-faq-icon::after {
+  transform: rotate(90deg);
+}
+
+.sm-faq-item[open] .sm-faq-icon::after {
+  transform: rotate(0deg);
+  opacity: 0;
+}
+
+.sm-faq-a {
+  margin: 0 0 22px 54px;
+  max-width: 62ch;
+  color: rgba(255, 255, 255, 0.66);
+  font: 400 14px/1.65 var(--font-body);
+  animation: sm-faq-in 0.28s ease;
+}
+
+@keyframes sm-faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sm-faq-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.sm-faq-foot-text {
+  color: rgba(255, 255, 255, 0.5);
+  font: 400 13px/1.4 var(--font-body);
+}
+
+.sm-faq-contact {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #fff;
+  font: 600 11px/1 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.sm-faq-contact:hover {
+  background: var(--ads-accent);
+  border-color: var(--ads-accent);
+}
+
+@media (max-width: 759.98px) {
+  .sm-faq-q {
+    grid-template-columns: 28px 1fr 20px;
+    gap: 10px;
+    padding: 18px 2px;
+  }
+
+  .sm-faq-a {
+    margin-left: 38px;
+  }
+}
+
+/* --------------------------------- footer ---------------------------------- */
+
+.sm-sitefoot {
+  background: #050506;
+  padding-bottom: 0;
+}
+
+.sm-foot-main {
+  display: grid;
+  grid-template-columns: minmax(240px, 1.4fr) repeat(3, minmax(140px, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.sm-foot-brand {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.sm-foot-logo {
+  height: 26px;
+  width: auto;
+}
+
+.sm-foot-tagline {
+  margin: 0;
+  max-width: 34ch;
+  color: rgba(255, 255, 255, 0.6);
+  font: 400 13px/1.6 var(--font-body);
+}
+
+.sm-foot-socials {
+  display: flex;
+  gap: 10px;
+}
+
+.sm-foot-social {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.sm-foot-social:hover {
+  background: var(--ads-accent);
+  border-color: var(--ads-accent);
+}
+
+.sm-foot-social svg {
+  width: 19px;
+  height: 19px;
+}
+
+.sm-foot-col {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.sm-foot-title {
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 4px;
+}
+
+.sm-foot-link {
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font: 400 13px/1.5 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.sm-foot-link:hover {
+  color: var(--ads-accent);
+}
+
+.sm-foot-muted {
+  color: rgba(255, 255, 255, 0.42);
+  font: 400 12px/1.5 var(--font-body);
+}
+
+.sm-foot-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: clamp(32px, 6vh, 64px);
+  padding: 20px 0 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sm-foot-legal {
+  color: rgba(255, 255, 255, 0.38);
+  font: 400 11px/1.5 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 899.98px) {
+  .sm-foot-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+
+  .sm-foot-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .sm-foot-main {
+    grid-template-columns: 1fr;
+  }
+}
