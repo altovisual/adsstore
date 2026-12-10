@@ -78,7 +78,13 @@ export function renderHome(root, { slug = null, section = null, router, products
       sections: SECTIONS,
       activeSection: section,
       onSection: (id) => router.navigate(id ? `/${id}` : '/'),
-      onHome: () => router.navigate('/'),
+      onHome: () => {
+        if (location.pathname !== '/') {
+          router.navigate('/');
+          return;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
       onBag: () => emptyBag?.open(),
     });
     const emptyBag = createBag({
@@ -140,7 +146,7 @@ export function renderHome(root, { slug = null, section = null, router, products
 
   const header = createHeader({
     wordmark: shop.wordmark,
-    sections: SECTIONS,
+    sections: [],
     activeSection: section,
     onSection: (id) => router.navigate(id ? `/${id}` : '/'),
     onHome: () => {
@@ -148,6 +154,11 @@ export function renderHome(root, { slug = null, section = null, router, products
         overlay.close();
         return;
       }
+      if (location.pathname !== '/') {
+        router.navigate('/');
+        return;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       wall.snap(0);
     },
     onBag: () => {
@@ -327,7 +338,13 @@ export function renderHome(root, { slug = null, section = null, router, products
       usdArsRate,
       accent: ACCENT,
       onOpen: (productSlug) => router.navigate(`/p/${productSlug}`),
-      onSeeAll: () => router.navigate('/'),
+      onSeeAll: () => {
+        if (location.pathname !== '/') {
+          router.navigate('/');
+          return;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
     });
 
     siteFooter = createSiteFooter({
