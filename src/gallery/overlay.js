@@ -81,7 +81,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
   root.addEventListener('pointermove', (event) => lensMove(event));
 
   /** Alto de la hoja inferior en mobile (igual que .sm.is-narrow .sm-panel). */
-  const NARROW_PANEL_RATIO = 0.54;
+  const NARROW_PANEL_RATIO = 0.6;
   /** Primera fila libre debajo de los controles (flechas, cerrar y contador). */
   const NARROW_INFO_TOP = 132;
   /** Arranque de la foto: debajo del bloque de nombre y precio. Se recalcula
@@ -266,7 +266,8 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     const dy = event.clientY - gesture.y;
     gesture = null;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      shiftImage(dx < 0 ? 1 : -1);
+      // Deslizar sobre la foto pasa a la prenda anterior/siguiente.
+      step(dx < 0 ? 1 : -1);
       return;
     }
     // En touch abrimos también acá: algunos navegadores móviles no emiten el
@@ -309,7 +310,10 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     const dx = event.clientX - lightboxGesture.x;
     const dy = event.clientY - lightboxGesture.y;
     lightboxGesture = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) shiftImage(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      closeLightbox();
+      step(dx < 0 ? 1 : -1);
+    }
   });
 
   document.addEventListener('keydown', onKeyDown);
