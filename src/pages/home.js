@@ -294,15 +294,14 @@ export function renderHome(root, { slug = null, section = null, router, products
   footer.setNarrow(wall.layout?.narrow ?? false);
   footer.setPlaying(playing);
 
-  // Hero de portada: sólo en el inicio y una vez por sesión. El muro ya está
+  // Hero de portada: en el inicio, cada vez que se entra. El muro ya está
   // detrás, así que al tocar "Explorar productos" el hero se retira y el muro
   // queda a la vista sin cambiar de página.
   let hero = null;
-  if (!slug && !section && !app.heroSeen) {
+  if (!slug && !section) {
     hero = createHero({
       image: HERO_IMAGE,
       onExplore: () => {
-        app.heroSeen = true;
         app.play('click');
       },
     });
