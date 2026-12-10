@@ -1,5 +1,6 @@
 import { createRouter, parseRoute } from './lib/router.js';
 import { renderHome } from './pages/home.js';
+import { renderLanding } from './pages/landing.js';
 import { renderCheckout } from './pages/checkout.js';
 import { renderOrder } from './pages/order.js';
 import { renderResult } from './pages/result.js';
@@ -73,6 +74,28 @@ async function render() {
   const token = ++renderToken;
   const route = parseRoute(location.pathname);
 
+  if (route.name === 'landing') {
+    unmount();
+    let products = [];
+    let config = { mode: 'demo', usdArsRate: 0 };
+    try {
+      [products, config] = await Promise.all([loadCatalog(), loadConfig()]);
+    } catch (error) {
+      if (token === renderToken) {
+        renderCatalogError(
+          error instanceof Error ? error.message : 'No se pudo cargar el catálogo. ¿Está corriendo el servidor?',
+        );
+      }
+      return;
+    }
+    if (token !== renderToken) return;
+    cart.reconcile(products);
+    const api = renderLanding(root, { router, products, usdArsRate: config.usdArsRate });
+    mounted = { kind: 'landing', api };
+    window.scrollTo(0, 0);
+    return;
+  }
+
   if (route.name === 'home') {
     // Switching between a product and the wall must not remount the gallery.
     if (mounted?.kind === 'home' && mounted.sync && mounted.section === (route.section ?? null)) {
@@ -104,9 +127,9 @@ async function render() {
       usdArsRate: config.usdArsRate,
     });
     mounted = { kind: 'home', api, section: route.section ?? null, sync: api.syncFromUrl };
-    // Al cambiar de sección la página arranca arriba; abrir una ficha no mueve
-    // el scroll.
-    if (!route.slug) window.scrollTo(0, 0);
+    // El muro y la ficha viven en el stage: cualquier entrada a esta página
+    // arranca arriba (si no, la ficha abre fuera de la pantalla).
+    window.scrollTo(0, 0);
     if (!route.section) document.title = `${shop.wordmark} — Zapatillas y streetwear`;
     trackEvent('view:home');
     return;

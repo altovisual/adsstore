@@ -15,7 +15,8 @@ import { SECTION_IDS } from '../data/sections.js';
 /** @param {string} path */
 export function parseRoute(path) {
   const clean = path.replace(/\/+$/, '') || '/';
-  if (clean === '/') return { name: 'home', slug: null, section: null };
+  if (clean === '/') return { name: 'landing', slug: null, section: null };
+  if (clean === '/todos') return { name: 'home', slug: null, section: null };
   const product = /^\/p\/([A-Za-z0-9_-]+)$/.exec(clean);
   if (product) return { name: 'home', slug: product[1], section: null };
   const section = /^\/([a-z]+)$/.exec(clean);

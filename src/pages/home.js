@@ -148,7 +148,7 @@ export function renderHome(root, { slug = null, section = null, router, products
     wordmark: shop.wordmark,
     // Las chips de categorías son la navegación del muro: se ocultan en el
     // inicio y aparecen en las secciones.
-    sections: section ? SECTIONS : [],
+    sections: SECTIONS,
     activeSection: section,
     onSection: (id) => router.navigate(id ? `/${id}` : '/'),
     onHome: () => {
@@ -319,7 +319,7 @@ export function renderHome(root, { slug = null, section = null, router, products
   // detrás, así que al tocar "Explorar productos" el hero se retira y el muro
   // queda a la vista sin cambiar de página.
   let hero = null;
-  if (!slug && !section) {
+  if (false) {
     hero = createHero({
       image: HERO_IMAGE,
       onExplore: () => {
