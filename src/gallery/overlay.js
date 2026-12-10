@@ -81,7 +81,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
   root.addEventListener('pointermove', (event) => lensMove(event));
 
   /** Alto de la hoja inferior en mobile (igual que .sm.is-narrow .sm-panel). */
-  const NARROW_PANEL_RATIO = 0.63;
+  const NARROW_PANEL_RATIO = 0.6;
   /** Primera fila libre debajo de los controles (flechas, cerrar y contador). */
   const NARROW_INFO_TOP = 132;
   /** Arranque de la foto: debajo del bloque de nombre y precio. Se recalcula
@@ -519,8 +519,8 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
       infoEl.hidden = false;
       replace(
         infoEl,
-        product.colorway ? h('span', { class: 'sm-detail-info-colorway' }, product.colorway) : null,
         h('span', { class: 'sm-detail-info-name' }, product.name),
+        product.colorway ? h('span', { class: 'sm-detail-info-colorway' }, product.colorway) : null,
         h(
           'span',
           { class: 'sm-detail-info-price' },
@@ -573,7 +573,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
             renderDetail();
           },
         },
-        product.sizes.length === 1 ? `Talle único · ${size}` : size,
+        size,
       ),
     );
 
@@ -628,7 +628,8 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
       gallery.length > 1
         ? h(
             'div',
-            { class: 'sm-detail-dots', role: 'group', 'aria-label': 'Vistas del producto' },
+            { class: 'sm-panel-dots', role: 'group', 'aria-label': 'Vistas del producto' },
+            h('span', { class: 'sm-panel-dots-label' }, 'Vistas'),
             gallery.map((source, index) =>
               h('button', {
                 class: `sm-dot${index === activeImage ? ' is-active' : ''}`,
@@ -662,6 +663,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
             : null,
         ),
       ),
+      dots,
       h(
         'div',
         { class: 'sm-panel-sizes' },
@@ -678,7 +680,6 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
         `${pad2(record.productIndex + 1)} / ${pad2(count)}`,
         product.category ? h('span', { class: 'sm-detail-count-cat' }, ` — ${product.category}`) : null,
       ),
-      dots,
       panel,
       h(
         'div',
