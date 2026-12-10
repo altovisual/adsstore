@@ -52,10 +52,9 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
   // Se cierra con pointerdown, no con click: el toque que ABRE el visor ya emitió
   // su pointerdown antes de que el elemento existiera, así que no puede cerrarlo
   // en el mismo gesto (eso producía el parpadeo de "abre y se cierra").
-  lightboxEl.addEventListener('pointerdown', (event) => {
-    if (Date.now() - lightboxOpenedAt < 300) return;
-    if (event.target === lightboxEl) closeLightbox();
-  });
+  // El cierre se decide al soltar (y solo si fue un toque, no un gesto): así
+  // se puede pellizcar o arrastrar sin que el visor se cierre solo.
+
 
   // Capa táctil sobre la foto: recibe el tap y el arrastre en cualquier
   // dispositivo. Con data-ui el muro la ignora y no cierra la ficha.
@@ -231,6 +230,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     lightboxImg.alt = product.name;
     lensHide();
     lightboxOpenedAt = Date.now();
+    resetView();
     lightboxEl.hidden = false;
     requestAnimationFrame(() => lightboxEl.classList.add('is-on'));
   }
@@ -299,21 +299,115 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     }
   });
 
-  // Swipe dentro del visor ampliado.
-  let lightboxGesture = null;
+  /* --------------------- gestos del visor ampliado ------------------------- */
+
+  const LENS_MIN = 1;
+  const LENS_MAX = 4;
+
+  /** @type {Map<number, {x: number, y: number}>} */
+  const pointers = new Map();
+  let view = { scale: 1, x: 0, y: 0 };
+  let pinchStart = 0;
+  let pinchBase = 1;
+  let moved = false;
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+
+  function applyView() {
+    lightboxImg.style.transform = `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})`;
+  }
+
+  function resetView() {
+    view = { scale: 1, x: 0, y: 0 };
+    applyView();
+  }
+
+  /** Mantiene la imagen dentro de límites razonables al panear. */
+  function clampPan() {
+    const rect = lightboxImg.getBoundingClientRect();
+    const limitX = Math.max(0, (rect.width * view.scale - rect.width) / 2);
+    const limitY = Math.max(0, (rect.height * view.scale - rect.height) / 2);
+    view.x = Math.max(-limitX, Math.min(limitX, view.x));
+    view.y = Math.max(-limitY, Math.min(limitY, view.y));
+  }
+
+  /** @param {number} x @param {number} y */
+  function distance(x1, y1, x2, y2) {
+    return Math.hypot(x2 - x1, y2 - y1);
+  }
+
   lightboxEl.addEventListener('pointerdown', (event) => {
-    lightboxGesture = { x: event.clientX, y: event.clientY };
-  });
-  lightboxEl.addEventListener('pointerup', (event) => {
-    if (!lightboxGesture) return;
-    const dx = event.clientX - lightboxGesture.x;
-    const dy = event.clientY - lightboxGesture.y;
-    lightboxGesture = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      closeLightbox();
-      step(dx < 0 ? 1 : -1);
+    if (lightboxEl.hidden) return;
+    lightboxEl.setPointerCapture?.(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (pointers.size === 1) {
+      moved = false;
+      startX = event.clientX;
+      startY = event.clientY;
+      startTime = Date.now();
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinchStart = distance(a.x, a.y, b.x, b.y) || 1;
+      pinchBase = view.scale;
+      moved = true;
     }
   });
+
+  lightboxEl.addEventListener('pointermove', (event) => {
+    if (!pointers.has(event.pointerId)) return;
+    const previous = pointers.get(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const current = distance(a.x, a.y, b.x, b.y) || 1;
+      view.scale = Math.max(LENS_MIN, Math.min(LENS_MAX, pinchBase * (current / pinchStart)));
+      clampPan();
+      applyView();
+      return;
+    }
+
+    const dx = event.clientX - previous.x;
+    const dy = event.clientY - previous.y;
+    if (Math.abs(event.clientX - startX) > 6 || Math.abs(event.clientY - startY) > 6) moved = true;
+
+    // Con zoom, un dedo mueve la imagen; sin zoom, el movimiento se resuelve al soltar.
+    if (view.scale > 1.02) {
+      view.x += dx;
+      view.y += dy;
+      clampPan();
+      applyView();
+    }
+  });
+
+  function endPointer(event) {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.delete(event.pointerId);
+
+    if (pointers.size > 0) return;
+
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    const elapsed = Date.now() - startTime;
+
+    // Toque corto y quieto: si hay zoom lo vuelve a 1, si no cierra.
+    if (!moved && elapsed < 400) {
+      if (view.scale > 1.02) resetView();
+      else closeLightbox();
+      return;
+    }
+
+    // Arrastre horizontal sin zoom: variante anterior/siguiente de la prenda.
+    if (view.scale <= 1.02 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      shiftImage(dx < 0 ? 1 : -1);
+      resetView();
+    }
+  }
+
+  lightboxEl.addEventListener('pointerup', endPointer);
+  lightboxEl.addEventListener('pointercancel', endPointer);
 
   document.addEventListener('keydown', onKeyDown);
 

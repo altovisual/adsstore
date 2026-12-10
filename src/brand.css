@@ -919,6 +919,8 @@ body {
   position: absolute;
   inset: 0;
   z-index: 40;
+  touch-action: none;
+  overscroll-behavior: contain;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -944,12 +946,9 @@ body {
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.6));
-  transform: scale(0.96);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.sm-lightbox.is-on .sm-lightbox-img {
-  transform: scale(1);
+  /* El zoom y el paneo los maneja el JS con transform inline. */
+  transform-origin: 50% 50%;
+  will-change: transform;
 }
 
 .sm-lightbox-close {
