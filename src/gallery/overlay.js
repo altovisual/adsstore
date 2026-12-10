@@ -81,12 +81,11 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
   root.addEventListener('pointermove', (event) => lensMove(event));
 
   /** Alto de la hoja inferior en mobile (igual que .sm.is-narrow .sm-panel). */
-  const NARROW_PANEL_RATIO = 0.6;
+  const NARROW_PANEL_RATIO = 0.54;
   /** Primera fila libre debajo de los controles (flechas, cerrar y contador). */
   const NARROW_INFO_TOP = 132;
-  /** Arranque de la foto: debajo del bloque de nombre y precio. Se recalcula
-   *  midiendo ese bloque cuando hay producto abierto. */
-  let narrowBandTop = 244;
+  /** Arranque de la foto: fijo, debajo de los controles y del contador. */
+  const narrowBandTop = 138;
 
   /* ---------------------------------- lupa ---------------------------------- */
 
@@ -513,41 +512,8 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
     const chosen = sizes.get(record.productIndex) ?? (product.sizes.length === 1 ? product.sizes[0] : '');
     if (chosen && !sizes.has(record.productIndex)) sizes.set(record.productIndex, chosen);
 
-    // Mobile: nombre, colorway y precio arriba de la foto.
-    const narrow = wall.layout?.narrow ?? false;
-    if (narrow) {
-      infoEl.hidden = false;
-      replace(
-        infoEl,
-        h('span', { class: 'sm-detail-info-name' }, product.name),
-        product.colorway ? h('span', { class: 'sm-detail-info-colorway' }, product.colorway) : null,
-        h(
-          'span',
-          { class: 'sm-detail-info-price' },
-          h('span', { class: 'sm-price-now' }, `US$ ${product.price.toLocaleString('es-AR')}`),
-          usdArsRate > 0
-            ? h(
-                'span',
-                { class: 'sm-detail-info-ars' },
-                `≈ ${formatArs(usdToArs(product.price, usdArsRate))} ARS`,
-              )
-            : null,
-        ),
-      );
-      // La foto arranca debajo del bloque: se mide y se recoloca si cambió.
-      requestAnimationFrame(() => {
-        if (!state) return;
-        const height = infoEl.offsetHeight;
-        if (!height) return;
-        const next = NARROW_INFO_TOP + height + 10;
-        if (Math.abs(next - narrowBandTop) < 2) return;
-        narrowBandTop = next;
-        state.to = detailRect(state.cell);
-        placeImage(state.to, false);
-      });
-    } else {
-      infoEl.hidden = true;
-    }
+    // Nombre, colorway y precio viven en la hoja (diseño original).
+    infoEl.hidden = true;
 
     // Aviso accesible: se anuncia apenas aparece y vuelve a anunciarse cada vez
     // que el usuario intenta agregar sin talle.
@@ -628,8 +594,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
       gallery.length > 1
         ? h(
             'div',
-            { class: 'sm-panel-dots', role: 'group', 'aria-label': 'Vistas del producto' },
-            h('span', { class: 'sm-panel-dots-label' }, 'Vistas'),
+            { class: 'sm-panel-dots', role: 'group', 'aria-label': 'Ángulos del producto' },
             gallery.map((source, index) =>
               h('button', {
                 class: `sm-dot${index === activeImage ? ' is-active' : ''}`,
@@ -677,8 +642,7 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
       h(
         'div',
         { class: 'sm-detail-count sm-in' },
-        `${pad2(record.productIndex + 1)} / ${pad2(count)}`,
-        product.category ? h('span', { class: 'sm-detail-count-cat' }, ` — ${product.category}`) : null,
+        `${pad2(record.productIndex + 1)} / ${pad2(count)}${product.category ? ` — ${product.category}` : ''}`,
       ),
       panel,
       h(
