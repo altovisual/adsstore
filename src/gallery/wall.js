@@ -7,7 +7,7 @@ import { centerForColumn, columnTransform, computeLayout, productIndexForCell, p
 function arsLabel(usd, rate) {
   const value = Number(rate) || 0;
   if (value <= 0) return '';
-  return formatArs(usdToArs(usd, value));
+  return `≈ ${formatArs(usdToArs(usd, value))} ARS`;
 }
 
 /**

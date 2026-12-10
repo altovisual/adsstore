@@ -524,9 +524,13 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
         h(
           'span',
           { class: 'sm-detail-info-price' },
-          money(product.price),
+          h('span', { class: 'sm-price-now' }, `US$ ${product.price.toLocaleString('es-AR')}`),
           usdArsRate > 0
-            ? h('span', { class: 'sm-detail-info-ars' }, formatArs(usdToArs(product.price, usdArsRate)))
+            ? h(
+                'span',
+                { class: 'sm-detail-info-ars' },
+                `≈ ${formatArs(usdToArs(product.price, usdArsRate))} ARS`,
+              )
             : null,
         ),
       );
@@ -573,7 +577,12 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
       ),
     );
 
-    const sizeGrid = h('div', { class: 'sm-size-grid', role: 'radiogroup', 'aria-label': 'Talle' }, sizeButtons);
+    const singleSize = product.sizes.length === 1;
+    const sizeGrid = h(
+      'div',
+      { class: `sm-size-grid${singleSize ? ' is-single' : ''}`, role: 'radiogroup', 'aria-label': 'Talle' },
+      sizeButtons,
+    );
 
     const add = h(
       'button',
@@ -596,6 +605,13 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
             return;
           }
           onAdd?.(product, chosen);
+          // Feedback inmediato en el propio botón (además del aviso flotante).
+          add.classList.add('is-added');
+          add.textContent = `✓ Agregado · Talle ${chosen}`;
+          window.setTimeout(() => {
+            add.classList.remove('is-added');
+            add.textContent = 'Agregar al carrito';
+          }, 1400);
         },
       },
       'Agregar al carrito',
@@ -612,7 +628,8 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
       gallery.length > 1
         ? h(
             'div',
-            { class: 'sm-panel-dots', role: 'group', 'aria-label': 'Ángulos del producto' },
+            { class: 'sm-panel-dots', role: 'group', 'aria-label': 'Vistas del producto' },
+            h('span', { class: 'sm-panel-dots-label' }, 'Vistas'),
             gallery.map((source, index) =>
               h('button', {
                 class: `sm-dot${index === activeImage ? ' is-active' : ''}`,
@@ -640,8 +657,10 @@ export function createOverlay({ root, gallery, wall, products, usdArsRate = 0, s
         h(
           'span',
           { class: 'sm-panel-price' },
-          money(product.price),
-          usdArsRate > 0 ? h('span', { class: 'sm-panel-price-ars' }, formatArs(usdToArs(product.price, usdArsRate))) : null,
+          h('span', { class: 'sm-price-now' }, `US$ ${product.price.toLocaleString('es-AR')}`),
+          usdArsRate > 0
+            ? h('span', { class: 'sm-panel-price-ars' }, `≈ ${formatArs(usdToArs(product.price, usdArsRate))} ARS`)
+            : null,
         ),
       ),
       dots,

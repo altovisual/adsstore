@@ -1344,3 +1344,83 @@ body {
     height: 52px;
   }
 }
+/* ==========================================================================
+   Correcciones de heurísticas (precios, talle único, variantes, feedback)
+   ========================================================================= */
+
+/* Precio vigente y su equivalente: mismo peso visual, sin tachado ni ambigüedad
+   de moneda. */
+.sm-price-now {
+  font: 700 18px/1.2 var(--font-mono);
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.sm-detail-info-ars,
+.sm-panel-price-ars,
+.sm-cell-price-ars {
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.sm-detail-info-price {
+  margin-top: 8px;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.sm-detail-info-ars {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* Talle único: un chip ancho, centrado y con texto explícito. */
+.sm-size-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.sm-size-grid.is-single .sm-sz {
+  height: 48px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+/* Variantes: etiqueta visible para que los puntos no se confundan con talles. */
+.sm-panel-dots {
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.sm-panel-dots-label {
+  font: 600 9px/1 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  margin-right: 2px;
+}
+
+/* Feedback del botón al agregar. */
+.sm-panel-add.is-added {
+  background: #1f7a34 !important;
+  color: #fff !important;
+}
+
+/* La foto gana un velo superior para que la tarjeta de datos nunca pierda
+   contraste, sea cual sea la imagen del carrusel. */
+.sm.is-narrow.is-detail .sm-gallery::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 46%;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.15) 55%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* La tarjeta de datos va sobre todo lo anterior. */
+.sm-detail-info {
+  z-index: 9;
+  background: rgba(11, 11, 13, 0.97);
+}
