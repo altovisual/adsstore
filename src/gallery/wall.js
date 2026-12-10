@@ -237,6 +237,7 @@ export class Wall {
           height: product.height,
           draggable: 'false',
           decoding: 'async',
+          loading: 'lazy',
         });
         // Si la foto no existe (por ejemplo, un archivo que se perdió en un
         // redeploy), la tarjeta avisa en vez de mostrar el icono roto y el alt.

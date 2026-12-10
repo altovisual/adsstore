@@ -261,7 +261,7 @@ export function renderHome(root, { slug = null, section = null, router, products
           else history.replaceState({ overlay: true }, '', url);
         }
       } else if (location.pathname.startsWith('/p/')) {
-        history.replaceState({}, '', '/');
+        history.replaceState({}, '', '/todos');
       }
       updateTitle(product);
     },
@@ -338,8 +338,9 @@ export function renderHome(root, { slug = null, section = null, router, products
       router.navigate(url);
     },
   });
-  // En la ficha (/p/<slug>) el footer no tiene sentido: estorba al overlay.
-  if (!slug) root.append(siteFooter);
+  // El footer va siempre: al abrir una ficha la página de abajo tiene que ser
+  // la misma que /todos, así cerrar el producto no cambia de página.
+  root.append(siteFooter);
 
   // El muro no repite destacados ni preguntas: viven en la portada.
   let featured = null;
