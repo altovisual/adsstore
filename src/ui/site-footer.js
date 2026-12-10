@@ -2,6 +2,7 @@ import { h } from '../lib/dom.js';
 import { brandMark } from './brand.js';
 import { shop } from '../data/shop.js';
 import { SECTIONS } from '../data/sections.js';
+import { FAQ_WHATSAPP } from '../data/faq.js';
 
 /**
  * Footer del sitio: marca, navegación, contacto, redes y legales.
@@ -16,7 +17,7 @@ import { SECTIONS } from '../data/sections.js';
  */
 export function createSiteFooter({
   onNavigate,
-  whatsapp = '5491100000000',
+  whatsapp = FAQ_WHATSAPP,
   email = 'hola@andresstore.com',
   instagram = 'https://instagram.com/',
   tiktok = 'https://tiktok.com/',

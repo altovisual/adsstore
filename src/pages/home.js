@@ -11,6 +11,7 @@ import { createBag } from '../ui/bag.js';
 import { createHero } from '../ui/hero.js';
 import { createFeatured } from '../ui/featured.js';
 import { createFaq } from '../ui/faq.js';
+import { FAQ_WHATSAPP } from '../data/faq.js';
 import { createSiteFooter } from '../ui/site-footer.js';
 
 const BG_IMAGE = '/media/hero-crew.jpg';
@@ -338,7 +339,7 @@ export function renderHome(root, { slug = null, section = null, router, products
 
     root.append(
       featured.el,
-      createFaq({ onContact: () => window.open('https://wa.me/5491100000000', '_blank', 'noopener') }),
+      createFaq({ onContact: () => window.open(`https://wa.me/${FAQ_WHATSAPP}`, '_blank', 'noopener') }),
       siteFooter,
     );
   }

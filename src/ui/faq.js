@@ -1,5 +1,5 @@
 import { h } from '../lib/dom.js';
-import { FAQ } from '../data/faq.js';
+import { FAQ, FAQ_WHATSAPP } from '../data/faq.js';
 
 /**
  * Sección de preguntas frecuentes: acordeón accesible con `<details>`, que
