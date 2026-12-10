@@ -1424,3 +1424,77 @@ body {
   z-index: 9;
   background: rgba(11, 11, 13, 0.97);
 }
+/* ==========================================================================
+   Slider dots bajo la prenda + prenda más grande + tarjeta ordenada
+   ========================================================================= */
+
+/* Indicador del carrusel: se apoya justo arriba de la hoja, bajo la prenda. */
+.sm-detail-dots {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  bottom: calc(var(--sheet-h, 40%) + 14px);
+  z-index: 8;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+@media (max-width: 759.98px) {
+  .sm-detail-dots {
+    display: flex;
+    left: 0;
+    right: 0;
+  }
+}
+
+.sm-detail-dots .sm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s;
+}
+
+.sm-detail-dots .sm-dot.is-active {
+  width: 22px;
+  background: var(--ads-accent);
+}
+
+/* La prenda gana tamaño: escala sobre su recuadro (el PNG tiene margen
+   transparente, así que no se corta) y la hoja cede unos píxeles. */
+@media (max-width: 759.98px) {
+  .sm.is-narrow .sm-zoom {
+    transform: scale(1.16);
+    transform-origin: 50% 46%;
+  }
+}
+
+/* Tarjeta de datos: jerarquía de app (colorway → nombre → precio). */
+.sm-detail-info {
+  gap: 3px;
+  padding: 12px 16px 13px;
+}
+
+.sm-detail-info-colorway {
+  font: 600 9px/1 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sm-detail-info-name {
+  margin-top: 2px;
+  font-size: 19px;
+  line-height: 1.16;
+}
+
+.sm-detail-info-price {
+  margin-top: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
